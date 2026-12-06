@@ -3,6 +3,7 @@
 Proyecto final para la unidad de aprendizaje **Redes Neuronales y Aprendizaje Profundo** (Ingeniería en Inteligencia Artificial, VI semestre, UPIIT–IPN).
 
 - **Equipo:** Eduardo Manuel Padilla Niño, Eliphelet Natanael Olvera Rodriguez y Dante Molina López.
+- **Repositorio:** [github.com/EdManu17/RNAP-Proyecto-Final-SMS-Spam](https://github.com/EdManu17/RNAP-Proyecto-Final-SMS-Spam)
 - **Problema:** Clasificación binaria de mensajes SMS en legítimos (`ham`) y no deseados (`spam`).
 - **Conjunto de datos:** [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) (licencia CC BY 4.0).
 - **Línea base:** TF-IDF + Regresión Logística (`scikit-learn`).
@@ -19,9 +20,12 @@ Proyecto final para la unidad de aprendizaje **Redes Neuronales y Aprendizaje Pr
 ├── README.md                  # Instrucciones de instalación y reproducción
 ├── requirements.txt           # Dependencias de Python
 ├── anexos/
+│   ├── assets/                         # Logotipos institucionales (IPN y UPIIT) para Beamer
 │   ├── declaracion_contribuciones.tex  # Fuente LaTeX de la declaración de contribuciones (media página)
 │   ├── declaracion_contribuciones.pdf  # Declaración de contribuciones compilada (Sección 8)
-│   └── guion_presentacion.md           # Guion cronometrado (12 min), estructura de diapositivas y guía E8
+│   ├── guion_presentacion.md           # Guion cronometrado (12 min), estructura de diapositivas y guía E8
+│   ├── presentacion.tex                # Fuente LaTeX Beamer (16:9, 11 diapositivas)
+│   └── presentacion.pdf                # Presentación compilada (11 diapositivas, ≤ 12 min, Sección 8)
 ├── data/
 │   ├── raw/                   # Datos originales descargados del repositorio UCI
 │   └── splits/                # Particiones fijas estratificadas (train/val/test) y resumen

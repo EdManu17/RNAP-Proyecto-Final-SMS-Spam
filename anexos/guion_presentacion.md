@@ -204,6 +204,6 @@ Cada integrante expone exactamente **4:00 minutos (240 s)** y participa en un bl
 ## 4. Lista rápida de ensayo previo a la exposición
 
 - [ ] Ensayar al menos 2 veces con cronómetro real comprobando las transiciones exactas en **02:00** (fin E1), **04:00** (cambio Eduardo $\to$ Eliphelet), **08:00** (cambio Eliphelet $\to$ Dante) y **12:00** (cierre total).
-- [ ] Exportar las diapositivas en formato **PDF** para el entregable de la Sección 8 (incrustando las figuras vectoriales `results/figures/model_comparison.pdf`, `learning_curves.pdf` y `confusion_matrix_test.pdf`, además del diagrama de bloques de `reporte/reporte.tex`).
+- [x] Exportar las diapositivas en formato **PDF** para el entregable de la Sección 8 (`anexos/presentacion.pdf`, 11 diapositivas en Beamer 16:9 con las figuras vectoriales `results/figures/model_comparison.pdf`, `learning_curves.pdf`, `confusion_matrix_test.pdf` y el diagrama de bloques de `reporte/reporte.tex`).
 - [ ] Probar `python src/demo.py --examples --interactive` en el equipo de exposición **y** grabar un respaldo en video de **1:00 minuto** por si surge cualquier problema de consola o proyector.
 - [ ] Verificar que los 3 integrantes puedan abrir y explicar `src/preprocess.py`, `src/model_gru.py`, `src/train_gru.py` y `src/demo.py` durante los 5 minutos de preguntas (E8).

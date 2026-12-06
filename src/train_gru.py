@@ -568,11 +568,13 @@ def summarize_runs(runs: list[dict[str, Any]], split_key: str) -> dict[str, Any]
 
     times = [float(run["train_time_seconds"]) for run in runs]
     gaps = [float(run["generalization_loss_gap"]) for run in runs]
+    time_mean = float(np.mean(times))
+    time_std = float(np.std(times, ddof=1)) if len(times) > 1 else 0.0
     summary["train_time_seconds"] = {
-        "mean": round(float(np.mean(times)), 4),
-        "std": round(float(np.std(times, ddof=1)) if len(times) > 1 else 0.0, 4),
+        "mean": round(time_mean, 4),
+        "std": round(time_std, 4),
         "total": round(float(np.sum(times)), 4),
-        "formatted": f"{float(np.mean(times)):.2f} ± {float(np.std(times, ddof=1)):.2f} s",
+        "formatted": f"{time_mean:.2f} ± {time_std:.2f} s",
     }
     summary["generalization_loss_gap"] = {
         "mean": round(float(np.mean(gaps)), 6),
