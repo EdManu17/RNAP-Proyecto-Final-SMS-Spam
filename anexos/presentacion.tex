@@ -1,0 +1,873 @@
+\RequirePackage{fix-cm}
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% -------------------------------------------------------------------------
+% Codificación, idioma y tipografía institucional (estilo plantilla IPN-UPIIT)
+% -------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noquoting,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usefonttheme{serif}
+
+% Paquetes gráficos, tablas y matemáticas
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,babel}
+
+% Ruta local autocontenida para logotipos institucionales
+\graphicspath{{assets/}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% -------------------------------------------------------------------------
+% Paleta institucional y cromática (adaptada de plantilla IPN--UPIIT)
+% -------------------------------------------------------------------------
+\definecolor{guindaIPN}{RGB}{90, 18, 54}
+\definecolor{AzulUPIIT}{RGB}{30, 80, 140}
+
+\definecolor{Azul}{RGB}{30, 90, 140}
+\definecolor{Lavanda}{RGB}{105, 80, 145}
+\definecolor{Guinda}{RGB}{145, 55, 85}
+\definecolor{NaranjaFase}{RGB}{185, 95, 45}
+
+\definecolor{AzulPastel}{RGB}{236, 244, 250}
+\definecolor{LavandaPastel}{RGB}{245, 241, 249}
+\definecolor{GuindaPastel}{RGB}{251, 240, 244}
+\definecolor{NaranjaPastel}{RGB}{253, 245, 238}
+
+\definecolor{grisTexto}{RGB}{72, 78, 88}
+
+% Colores de consola para la demostración en vivo (Diapositiva 10)
+\definecolor{termBg}{RGB}{24, 28, 34}
+\definecolor{termText}{RGB}{232, 236, 242}
+\definecolor{termGreen}{RGB}{126, 231, 135}
+\definecolor{termRed}{RGB}{255, 138, 138}
+\definecolor{termCyan}{RGB}{121, 192, 255}
+\definecolor{termYellow}{RGB}{242, 204, 96}
+
+% -------------------------------------------------------------------------
+% Configuración limpia de Beamer (Estilo Madrid Institucional IPN--UPIIT)
+% -------------------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=black, bg=white}
+\setbeamercolor{structure}{fg=AzulUPIIT}
+\setbeamercolor{alerted text}{fg=Guinda}
+\setbeamercolor{example text}{fg=Lavanda}
+
+% Viñetas esféricas 3D tipo "ball" (identidad visual de la plantilla)
+\setbeamertemplate{itemize items}[ball]
+\setbeamertemplate{itemize subitem}[ball]
+\setbeamercolor{itemize item}{fg=AzulUPIIT}
+\setbeamercolor{itemize subitem}{fg=guindaIPN}
+\setbeamertemplate{enumerate items}[ball]
+\setbeamercolor{enumerate item}{bg=AzulUPIIT, fg=white}
+\setbeamercolor{enumerate subitem}{bg=guindaIPN, fg=white}
+
+% Bloques redondeados armonizados con la paleta pastel institucional
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=AzulUPIIT, fg=white}
+\setbeamercolor{block body}{bg=AzulPastel, fg=black}
+\setbeamercolor{block title alerted}{bg=Guinda, fg=white}
+\setbeamercolor{block body alerted}{bg=GuindaPastel, fg=black}
+\setbeamercolor{block title example}{bg=Lavanda, fg=white}
+\setbeamercolor{block body example}{bg=LavandaPastel, fg=black}
+
+\setbeamersize{text margin left=0.60cm, text margin right=0.60cm}
+
+% -------------------------------------------------------------------------
+% Metadatos dinámicos por diapositiva (Expositor, Tiempo y Criterio)
+% -------------------------------------------------------------------------
+\newcommand{\currentspeaker}{Eduardo M. Padilla Niño}
+\newcommand{\currenttime}{00:00--00:25}
+\newcommand{\currentcrit}{E1 / E7}
+\newcommand{\setslide}[3]{%
+  \gdef\currentspeaker{#1}%
+  \gdef\currenttime{#2}%
+  \gdef\currentcrit{#3}%
+}
+
+% -------------------------------------------------------------------------
+% Encabezado superior con degradado institucional guindaIPN -> AzulUPIIT
+% -------------------------------------------------------------------------
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \shade[left color=guindaIPN, right color=AzulUPIIT]
+      (current page.north west) rectangle ([yshift=-1.10cm]current page.north east);
+    \ifx\insertframesubtitle\@empty
+      \node[
+        anchor=west,
+        text=white,
+        font=\fontsize{11.5}{13}\selectfont\bfseries,
+        inner xsep=0.55cm
+      ] at ([yshift=-0.55cm]current page.north west) {\insertframetitle};
+    \else
+      \node[
+        anchor=west,
+        text=white,
+        font=\fontsize{11.5}{13}\selectfont\bfseries,
+        inner xsep=0.55cm
+      ] at ([yshift=-0.36cm]current page.north west) {\insertframetitle};
+      \node[
+        anchor=west,
+        text=white!88,
+        font=\scriptsize,
+        inner xsep=0.55cm
+      ] at ([yshift=-0.81cm]current page.north west) {\insertframesubtitle};
+    \fi
+    % Insignia discreta del criterio de evaluación en el extremo derecho
+    \node[
+      anchor=east,
+      fill=white!16!AzulUPIIT,
+      draw=white!65,
+      line width=0.6pt,
+      rounded corners=3pt,
+      inner xsep=5pt,
+      inner ysep=2.2pt,
+      font=\scriptsize\bfseries,
+      text=white
+    ] at ([xshift=-0.45cm, yshift=-0.55cm]current page.north east) {\currentcrit};
+  \end{tikzpicture}%
+  \vspace*{0.70cm}%
+}
+\makeatother
+
+% -------------------------------------------------------------------------
+% Pie de diapositiva en 3 franjas institucionales (guindaIPN | mezcla | AzulUPIIT)
+% -------------------------------------------------------------------------
+\setbeamercolor{foot1}{fg=white, bg=guindaIPN}
+\setbeamercolor{foot2}{fg=white, bg=AzulUPIIT!75!guindaIPN}
+\setbeamercolor{foot3}{fg=white, bg=AzulUPIIT}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.33\paperwidth,ht=2.3ex,dp=0.9ex,leftskip=0.32cm]{foot1}%
+      \fontsize{6.4}{7.2}\selectfont\bfseries IPN -- UPIIT \textbar\ SMS Spam (BiGRU)
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.54\paperwidth,ht=2.3ex,dp=0.9ex,center]{foot2}%
+      \fontsize{6.4}{7.2}\selectfont \textbf{\currentspeaker} \ \textbar\ \ \currenttime\ \ [\currentcrit]
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.13\paperwidth,ht=2.3ex,dp=0.9ex,right,rightskip=0.32cm]{foot3}%
+      \fontsize{6.4}{7.2}\selectfont\bfseries \insertframenumber\,/\,\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% -------------------------------------------------------------------------
+% Estilos globales reutilizables en TikZ (de la plantilla institucional)
+% -------------------------------------------------------------------------
+\tikzset{
+  bloqueFase/.style={
+    rectangle,
+    draw=NaranjaFase,
+    fill=NaranjaPastel,
+    rounded corners=4pt,
+    line width=1.05pt,
+    minimum height=0.86cm,
+    align=center,
+    font=\scriptsize,
+    text=black!90
+  },
+  bloqueProc/.style={
+    rectangle,
+    draw=#1,
+    fill=#1Pastel,
+    rounded corners=4pt,
+    line width=1.05pt,
+    minimum height=0.86cm,
+    align=center,
+    font=\scriptsize,
+    text=black
+  },
+  bloqueReg/.style={
+    rectangle,
+    draw=Lavanda,
+    fill=LavandaPastel!75,
+    dashed,
+    rounded corners=4pt,
+    line width=1.0pt,
+    minimum height=0.86cm,
+    align=center,
+    font=\scriptsize,
+    text=black
+  },
+  lineaPrincipal/.style={
+    -{Stealth[length=2.1mm,width=1.5mm]},
+    line width=1.0pt,
+    draw=Azul
+  },
+  lineaBifurcacion/.style={
+    -{Stealth[length=2.1mm,width=1.5mm]},
+    line width=0.95pt,
+    draw=Guinda
+  }
+}
+
+% Utilidades visuales compactas con la nueva paleta institucional
+\newcommand{\pill}[2][AzulUPIIT]{%
+  \tikz[baseline=(char.base)]\node[fill=#1!12,draw=#1!65,rounded corners=2.5pt,inner xsep=4.5pt,inner ysep=1.5pt,font=\scriptsize\bfseries\color{#1}](char){#2};%
+}
+\newcommand{\kpi}[5][Azul]{%
+  \begin{tikzpicture}
+    \node[
+      rectangle,
+      rounded corners=4pt,
+      draw=#1!70,
+      fill=#1Pastel,
+      line width=0.9pt,
+      text width=\linewidth-14pt,
+      minimum height=#2,
+      inner sep=5pt,
+      align=left
+    ]{%
+      {\scriptsize\color{grisTexto}#3}\\[-0.02cm]
+      {\normalsize\bfseries\color{#1}#4}\\[-0.01cm]
+      {\scriptsize\color{black}#5}%
+    };
+  \end{tikzpicture}%
+}
+\newcommand{\callout}[3][Guinda]{%
+  \begin{tikzpicture}
+    \node[
+      rectangle,
+      rounded corners=4pt,
+      draw=#1!70,
+      fill=#1Pastel!80,
+      line width=0.9pt,
+      text width=\linewidth-16pt,
+      inner xsep=6pt,
+      inner ysep=4.5pt,
+      align=left,
+      font=\footnotesize,
+      text=black
+    ]{{\bfseries\color{#1}#2} #3};
+  \end{tikzpicture}%
+}
+
+% Metadatos PDF
+\title{Detección de SMS no deseados mediante una red neuronal recurrente bidireccional GRU con embeddings}
+\author{Eduardo Manuel Padilla Niño, Eliphelet Natanael Olvera Rodriguez y Dante Molina López}
+\institute{UPIIT--IPN}
+\date{8 de diciembre de 2026}
+
+% =========================================================================
+\begin{document}
+% =========================================================================
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 1 — PORTADA INSTITUCIONAL Y OBJETIVO (00:00 – 00:25 | Eduardo)
+% -------------------------------------------------------------------------
+\setslide{Eduardo M. Padilla Niño}{00:00--00:25}{E1 / E7}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    % 1. DISEÑO DE ESQUINAS ENTRELAZADAS (IPN Guinda + Azul UPIIT)
+    % --- SUPERIOR IZQUIERDA ---
+    \draw[guindaIPN, line width=2.2pt] ($(current page.north west)+(0.20cm,-0.45cm)$) -- ($(current page.north west)+(3.00cm,-0.45cm)$);
+    \draw[guindaIPN, line width=2.2pt] ($(current page.north west)+(0.45cm,-0.20cm)$) -- ($(current page.north west)+(0.45cm,-2.20cm)$);
+    \draw[AzulUPIIT, line width=1.4pt] ($(current page.north west)+(0.20cm,-0.70cm)$) -- ($(current page.north west)+(2.00cm,-0.70cm)$);
+    \draw[AzulUPIIT, line width=1.4pt] ($(current page.north west)+(0.70cm,-0.20cm)$) -- ($(current page.north west)+(0.70cm,-1.50cm)$);
+
+    % --- SUPERIOR DERECHA ---
+    \draw[guindaIPN, line width=2.2pt] ($(current page.north east)+(-0.20cm,-0.45cm)$) -- ($(current page.north east)+(-3.00cm,-0.45cm)$);
+    \draw[guindaIPN, line width=2.2pt] ($(current page.north east)+(-0.45cm,-0.20cm)$) -- ($(current page.north east)+(-0.45cm,-2.20cm)$);
+    \draw[AzulUPIIT, line width=1.4pt] ($(current page.north east)+(-0.20cm,-0.70cm)$) -- ($(current page.north east)+(-2.00cm,-0.70cm)$);
+    \draw[AzulUPIIT, line width=1.4pt] ($(current page.north east)+(-0.70cm,-0.20cm)$) -- ($(current page.north east)+(-0.70cm,-1.50cm)$);
+
+    % --- INFERIOR IZQUIERDA ---
+    \draw[guindaIPN, line width=2.2pt] ($(current page.south west)+(0.20cm,0.45cm)$) -- ($(current page.south west)+(3.00cm,0.45cm)$);
+    \draw[guindaIPN, line width=2.2pt] ($(current page.south west)+(0.45cm,0.20cm)$) -- ($(current page.south west)+(0.45cm,2.20cm)$);
+    \draw[AzulUPIIT, line width=1.4pt] ($(current page.south west)+(0.20cm,0.70cm)$) -- ($(current page.south west)+(2.00cm,0.70cm)$);
+    \draw[AzulUPIIT, line width=1.4pt] ($(current page.south west)+(0.70cm,0.20cm)$) -- ($(current page.south west)+(0.70cm,1.50cm)$);
+
+    % --- INFERIOR DERECHA ---
+    \draw[guindaIPN, line width=2.2pt] ($(current page.south east)+(-0.20cm,0.45cm)$) -- ($(current page.south east)+(-3.00cm,0.45cm)$);
+    \draw[guindaIPN, line width=2.2pt] ($(current page.south east)+(-0.45cm,0.20cm)$) -- ($(current page.south east)+(-0.45cm,2.20cm)$);
+    \draw[AzulUPIIT, line width=1.4pt] ($(current page.south east)+(-0.20cm,0.70cm)$) -- ($(current page.south east)+(-2.00cm,0.70cm)$);
+    \draw[AzulUPIIT, line width=1.4pt] ($(current page.south east)+(-0.70cm,0.20cm)$) -- ($(current page.south east)+(-0.70cm,1.50cm)$);
+
+    % 2. LOGOS INSTITUCIONALES INDEPENDIENTES (centrados junto al título)
+    \node[anchor=center] at ($(current page.west)+(1.75cm, 0.55cm)$) {
+      \includegraphics[height=2.25cm, keepaspectratio]{logo.jpg}
+    };
+    \node[anchor=center] at ($(current page.east)+(-1.85cm, 0.55cm)$) {
+      \includegraphics[width=2.45cm, keepaspectratio]{UPIIT.jpg}
+    };
+
+    % Pie discreto en portada, centrado en el hueco libre entre las esquinas inferiores
+    \node[anchor=south, text=grisTexto, font=\fontsize{5.8}{6.8}\selectfont] at ($(current page.south)+(0cm, 0.14cm)$) {
+      Inicio: E. M. Padilla (00:00--00:25) \ \textbar\ \ UCI SMS Spam (CC BY 4.0) \ \textbar\ \ \textbf{1 / 11}
+    };
+  \end{tikzpicture}%
+  % 3. CONTENIDO TEXTUAL CENTRAL (dimensionado para cero traslape y balance vertical)
+  {\centering
+    \vspace*{0.18cm}%
+    {\large \textcolor{guindaIPN}{\textbf{Instituto Politécnico Nacional}}}\\[0.05cm]
+    {\small \textcolor{AzulUPIIT}{\textbf{Unidad Profesional Interdisciplinaria de Ingeniería Campus Tlaxcala}}}\\[0.06cm]
+    {\fontsize{6.6}{7.8}\selectfont \textbf{Ingeniería en Inteligencia Artificial (VI sem.) --- Redes Neuronales y Aprendizaje Profundo \textbar\ Proyecto Final}}\\[0.28cm]
+
+    \begin{minipage}{0.61\textwidth}
+      \centering
+      {\large\bfseries Detección de SMS no deseados mediante una red neuronal recurrente bidireccional GRU con \textit{embeddings}}\\[0.10cm]
+      {\scriptsize\color{grisTexto} Protocolo experimental reproducible sin fuga de datos frente a TF-IDF + Regresión Logística y ablación controlada}
+    \end{minipage}\\[0.22cm]
+
+    % Cifra gancho destacada con estilo pastel institucional
+    \begin{tikzpicture}
+      \node[
+        rectangle,
+        rounded corners=5pt,
+        draw=guindaIPN!65,
+        fill=GuindaPastel!75,
+        line width=0.95pt,
+        text width=0.68\textwidth,
+        inner xsep=7pt,
+        inner ysep=4.5pt,
+        align=center
+      ]{%
+        {\scriptsize\bfseries\color{guindaIPN} Resultado principal en prueba ($n = 774$, 3 semillas):}\\[0.04cm]
+        {\footnotesize\bfseries\color{black} PR-AUC $= 0.9913 \pm 0.0034$ \quad\textbar\quad F1 macro $= 0.9792 \pm 0.0059$}\\[0.06cm]
+        \pill[AzulUPIIT]{455,297 parám. (1.80 MB)} \hspace{0.18cm} \pill[Guinda]{CPU: $< 1$ min \textbar\ Cero fuga}
+      };
+    \end{tikzpicture}\\[0.24cm]
+
+    % Equipo, docente y cronograma (4 líneas simétricas por columna, sin traslape)
+    \begin{minipage}{0.86\textwidth}
+      \begin{columns}[T, onlytextwidth]
+        \column{0.56\textwidth}
+          {\scriptsize\bfseries\color{guindaIPN} EQUIPO DE INVESTIGACIÓN}\\[0.04cm]
+          {\scriptsize\textbf{Eduardo Manuel Padilla Niño}} {\scriptsize\color{grisTexto}(00:00--04:00)}\\
+          {\scriptsize\textbf{Eliphelet Natanael Olvera Rodriguez}} {\scriptsize\color{grisTexto}(04:00--08:00)}\\
+          {\scriptsize\textbf{Dante Molina López}} {\scriptsize\color{grisTexto}(08:00--12:00)}
+        \column{0.44\textwidth}
+          {\scriptsize\bfseries\color{AzulUPIIT} DOCENTE Y FORMATO}\\[0.04cm]
+          {\scriptsize\textbf{Dr. Ricardo Ramos Aguilar} \textbar\ 8 dic 2026}\\
+          {\scriptsize\color{grisTexto} Exposición: 12:00 min (4:00 min c/u)}\\
+          {\scriptsize\color{grisTexto} Demo: 1:00 min + 5:00 min preguntas}
+      \end{columns}
+    \end{minipage}\\[0.22cm]
+
+    {\footnotesize \textcolor{guindaIPN}{\textit{``La Técnica al Servicio de la Patria''}}}\par
+  }
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 2 — PROBLEMA, USUARIOS, HIPÓTESIS Y RN (00:25 – 02:00 | E1)
+% -------------------------------------------------------------------------
+\setslide{Eduardo M. Padilla Niño}{00:25--02:00}{E1 ($\le 2$ min)}
+\begin{frame}{Problema, usuarios, hipótesis y justificación neuronal}{Planteamiento formal del sistema de filtrado automático de SMS}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.485\textwidth}
+      \begin{block}{Contexto y usuarios beneficiados}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item El SMS sigue siendo crítico para \textbf{códigos bancarios 2FA}, citas médicas y alertas $\to$ blanco frecuente de \textit{smishing}.
+          \item \textbf{Usuario final:} protección contra fraude sin perder avisos legítimos urgentes.
+          \item \textbf{Operador / plataforma móvil:} decisión automática entre \textit{bandeja principal} o \textit{cuarentena}.
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.08cm}
+      \begin{exampleblock}{Tarea formal (clasificación binaria)}
+        \centering\footnotesize
+        $\begin{aligned}
+          x = (w_1, \dots, w_T) &\;\longrightarrow\; \hat{p} = P(y = 1 \mid x) \in [0,1] \\
+          &\;\longrightarrow\; \hat{y} \in \{0:\text{ham},\, 1:\text{spam}\}
+        \end{aligned}$\\[0.12cm]
+        \raggedright{\scriptsize\color{grisTexto} Texto corto desbalanceado (12.44\% spam) con jerga, abreviaturas y entidades.}
+      \end{exampleblock}
+
+    \column{0.485\textwidth}
+      \begin{alertblock}{Hipótesis verificable}
+        \footnotesize
+        Sobre \textbf{UCI SMS Spam Collection deduplicado} (70/15/15 sin fuga), una \textbf{BiGRU} con \textit{embeddings} desde cero, \textit{Dropout} y pérdida ponderada supera a \textbf{TF-IDF + Regresión Logística} en \textbf{PR-AUC} y \textbf{F1 macro} por encima de la variabilidad entre semillas.
+      \end{alertblock}
+
+      \vspace{0.08cm}
+      \begin{block}{¿Por qué redes neuronales?}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Límite de bolsa de palabras (TF-IDF):} trata términos como frecuencias aisladas y pierde orden e intención en SMS cortos con jerga.
+          \item \textbf{Ventaja neuronal:} \textit{embeddings} densos + compuertas recurrentes bidireccionales aprenden representaciones y dependencias secuenciales no lineales.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 3 — DATOS, DEDUPLICACIÓN Y CERO FUGA (02:00 – 03:10 | E2)
+% -------------------------------------------------------------------------
+\setslide{Eduardo M. Padilla Niño}{02:00--03:10}{E2}
+\begin{frame}{Datos, deduplicación estricta y protocolo cero fuga}{UCI SMS Spam Collection (licencia CC BY 4.0) y prevención de fuga metodológica}
+  % Embudo visual de limpieza en TikZ con paleta institucional
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=0.34cm]
+    \node[bloqueProc=Azul, text width=2.95cm] (raw) {\textbf{5,574 SMS crudos}\\UCI (inglés, CC BY 4.0)};
+    \node[bloqueFase, right=of raw, text width=3.35cm] (dedup) {\textbf{$-$415 duplicados}\\\textbf{exactos}\\{\tiny 0 vacíos \textbar\ 0 conflictos}};
+    \node[bloqueProc=Guinda, right=of dedup, text width=3.30cm] (uniq) {\textbf{5,159 mensajes únicos}\\87.56\% ham \textbar\ 12.44\% spam};
+    \node[bloqueProc=Lavanda, right=of uniq, text width=3.15cm] (split) {\textbf{Partición fija}\\\textbf{70/15/15}\\{\tiny Estratificada (\texttt{SEED=42})}};
+    \draw[lineaPrincipal] (raw) -- (dedup);
+    \draw[lineaBifurcacion] (dedup) -- (uniq);
+    \draw[lineaPrincipal] (uniq) -- (split);
+  \end{tikzpicture}%
+  }
+
+  \vspace{0.16cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.515\textwidth}
+      {\scriptsize\bfseries\color{AzulUPIIT} PARTICIÓN ESTRATIFICADA (TRASLAPE = 0)}\\[0.06cm]
+      \resizebox{\linewidth}{!}{%
+      \scriptsize
+      \setlength{\tabcolsep}{3.0pt}
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        \rowcolor{AzulUPIIT}
+        \textcolor{white}{\textbf{Partición}} & \textcolor{white}{\textbf{Total}} & \textcolor{white}{\textbf{Ham (0)}} & \textcolor{white}{\textbf{Spam (1)}} & \textcolor{white}{\textbf{Spam \%}} \\
+        \midrule
+        Entrenamiento (70\%) & 3,611 & 3,162 & 449 & 12.43\% \\
+        Validación (15\%)    &   774 &   677 &  97 & 12.53\% \\
+        Prueba (15\%)        &   774 &   678 &  96 & 12.40\% \\
+        \midrule
+        \rowcolor{GuindaPastel!75}
+        \textbf{Total único} & \textbf{5,159} & \textbf{4,517} & \textbf{642} & \textbf{12.44\%} \\
+        \bottomrule
+      \end{tabular}%
+      }
+
+      \vspace{0.14cm}
+      \begin{exampleblock}{Elección de métricas ante desbalance}
+        \scriptsize
+        Con \textbf{87.56\% ham}, exactitud y AUROC resultan optimistas al diluir falsos positivos $\Rightarrow$ \textbf{PR-AUC} (primaria, evalúa spam en todos los umbrales) y \textbf{F1 macro} (secundaria, pondera ambas clases).
+      \end{exampleblock}
+
+    \column{0.46\textwidth}
+      \begin{block}{Sello ``Cero Fuga'' (4 candados)}
+        \footnotesize
+        \begin{enumerate}\setlength{\itemsep}{3pt}
+          \item \textbf{Deduplicación previa} en \texttt{preprocess.py} + aserciones automáticas de intersección \texttt{0} entre particiones.
+          \item \textbf{Vocabulario neuronal} (\texttt{min\_freq=2}, $|V|=2{,}973$) y $w_{\text{pos}} = 3{,}162/449 = 7.0423$ ajustados \emph{solo en train}.
+          \item \textbf{TF-IDF} encapsulado en \texttt{Pipeline} ajustado exclusivamente en \textit{train}.
+          \item \textbf{Prueba intacta ($n=774$):} tocada una sola vez al cierre experimental.
+        \end{enumerate}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 4 — ARQUITECTURA BiGRU Y JUSTIFICACIÓN (03:10 – 04:00 | E3)
+% -------------------------------------------------------------------------
+\setslide{Eduardo M. Padilla Niño}{03:10--04:00}{E3}
+\begin{frame}{Arquitectura propuesta: diagrama BiGRU y justificación}{\texttt{SMSGRUClassifier} (455,297 parámetros entrenables, 1.80 MB serializados)}
+  % Diagrama TikZ de SMSGRUClassifier con estilos de la plantilla
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.38cm and 0.30cm,
+    font=\scriptsize
+  ]
+    \node[bloqueFase, text width=1.85cm] (raw) {\textbf{SMS crudo}\\texto libre};
+    \node[bloqueProc=Azul, right=of raw, text width=2.75cm] (tok) {\textbf{Tokenizador SMS}\\{\tiny \texttt{<URL> <EMAIL> <MONEY>}}\\{\tiny \texttt{<PHONE> <NUM>}}};
+    \node[bloqueProc=Azul, right=of tok, text width=2.35cm] (voc) {\textbf{Vocab. (\textit{train})}\\{\tiny $|V|=2{,}973$}\\{\tiny $L_{\max}=80$}};
+    \node[bloqueProc=Guinda, right=of voc, text width=2.35cm] (emb) {\textbf{\color{guindaIPN}Embedding}\\{\tiny $(B,80,128)$}\\{\tiny 380,544 parám.}};
+    \node[bloqueReg, right=of emb, text width=1.70cm] (d1) {\textbf{\color{Lavanda}Dropout}\\{\tiny $p = 0.3$}};
+
+    \node[bloqueProc=Guinda, below=0.38cm of d1, text width=2.45cm] (gru) {\textbf{\color{guindaIPN}BiGRU (1 capa)}\\{\tiny $H=64\times 2=128$}\\{\tiny 74,496 parám.}};
+    \node[bloqueProc=Azul, left=of gru, text width=2.65cm] (pool) {\textbf{Masked Mean+Max}\\{\tiny Pooling $(B,256)$}\\{\tiny sin \texttt{<PAD>}}};
+    \node[bloqueReg, left=of pool, text width=1.70cm] (d2) {\textbf{\color{Lavanda}Dropout}\\{\tiny $p = 0.3$}};
+    \node[bloqueProc=Guinda, left=of d2, text width=1.95cm] (lin) {\textbf{\color{guindaIPN}Linear}\\{\tiny $256 \to 1$}\\{\tiny 257 parám.}};
+    \node[bloqueFase, left=of lin, text width=2.35cm] (dec) {\textbf{Logit $z$}\\{\tiny Train: BCE ($w_{\text{pos}}$)}\\{\tiny Test: $\sigma(z)\ge\tau^*$}};
+
+    \draw[lineaPrincipal] (raw) -- (tok);
+    \draw[lineaPrincipal] (tok) -- (voc);
+    \draw[lineaPrincipal] (voc) -- (emb);
+    \draw[lineaBifurcacion] (emb) -- (d1);
+    \draw[lineaBifurcacion] (d1) -- (gru);
+    \draw[lineaBifurcacion] (gru) -- (pool);
+    \draw[lineaPrincipal] (pool) -- (d2);
+    \draw[lineaBifurcacion] (d2) -- (lin);
+    \draw[lineaBifurcacion] (lin) -- (dec);
+  \end{tikzpicture}%
+  }
+
+  \vspace{0.16cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+      {\scriptsize\bfseries\color{AzulUPIIT} RESUMEN DE CAPAS Y PARÁMETROS}\\[0.06cm]
+      \resizebox{\linewidth}{!}{%
+      \scriptsize
+      \setlength{\tabcolsep}{2.8pt}
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{@{}llr@{}}
+        \toprule
+        \rowcolor{AzulUPIIT}
+        \textcolor{white}{\textbf{Módulo PyTorch}} & \textcolor{white}{\textbf{Salida}} & \textcolor{white}{\textbf{Parám.}} \\
+        \midrule
+        \texttt{Embedding(2973,128,pad=0)} & $(B,80,128)$ & 380,544 \\
+        \texttt{GRU(128,64,1 capa,bi=True)} & $(B,80,128)$ & 74,496 \\
+        \texttt{MaskedMeanMaxPool+Dropout} & $(B,256)$ & 0 \\
+        \texttt{Linear(256, 1)} & $(B,)$ & 257 \\
+        \midrule
+        \rowcolor{GuindaPastel!75}
+        \textbf{Total entrenable} (1.80 MB .pt) & & \textbf{455,297} \\
+        \bottomrule
+      \end{tabular}%
+      }
+
+    \column{0.515\textwidth}
+      \begin{block}{Justificación frente a alternativas}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{vs.\ LSTM:} 2 compuertas en vez de 3 ($\sim 25\%$ menos parámetros recurrentes $\Rightarrow$ menor riesgo de sobreajuste con $N_{\text{train}}=3{,}611$).
+          \item \textbf{vs.\ Transformer:} evita sobreparametrización y alto peso ($>250$\,MB); nuestra BiGRU pesa \textbf{1.80 MB} y entrena en \textbf{$< 1$ min en CPU}.
+          \item \textbf{Bidireccionalidad + \texttt{pack\_padded\_sequence} + \texttt{MaskedMeanMaxPool}:} capta ganchos iniciales y teléfonos/URLs finales sin contaminar estados ocultos con \texttt{<PAD>}.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 5 — ENTRENAMIENTO, LÍNEA BASE Y MULTISEMILLA (04:00 – 05:00)
+% -------------------------------------------------------------------------
+\setslide{Eliphelet N. Olvera Rodriguez}{04:00--05:00}{E3 / E4}
+\begin{frame}{Entrenamiento, línea base y protocolo multiesemilla}{Control experimental riguroso bajo el mismo presupuesto y particiones}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{block}{Optimización y regularización (BiGRU)}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \textbf{Pérdida:} \texttt{BCEWithLogitsLoss(pos\_weight=7.0423)} sobre logits crudos (sin sigmoide previa, estabilidad \textit{log-sum-exp}).
+          \item \textbf{Optimizador:} \texttt{AdamW} ($\eta = 2\times 10^{-3}$, \texttt{weight\_decay=1e-4}), recorte de gradiente (\texttt{max\_norm=1.0}), \texttt{ReduceLROnPlateau} y parada temprana (paciencia 5).
+          \item \textbf{Calibración de umbral:} $\tau^* \in [0.10, 0.90]$ optimizado \textbf{solo en validación} por F1 macro para corregir el sesgo de \texttt{pos\_weight}.
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.08cm}
+      \begin{exampleblock}{Prueba de sanidad (Revisión 3)}
+        \scriptsize
+        Sobreajuste verificado en lote balanceado ($n=32$, 80 pasos, $p=0.0$): pérdida $0.6924 \to 1.4\times 10^{-5}$, \textbf{PR-AUC $= 1.0$}. Evaluación siempre con \texttt{model.eval()} + \texttt{torch.no\_grad()}.
+      \end{exampleblock}
+
+    \column{0.48\textwidth}
+      \begin{block}{Línea base (mismo protocolo)}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \texttt{Pipeline}: \texttt{TfidfVectorizer} (bigramas \texttt{(1,2)}, \texttt{min\_df=1}, sublineal) + \texttt{LogisticRegression} (\texttt{liblinear}, $C=10$, \texttt{class\_weight="balanced"}).
+          \item Elegida por PR-AUC en validación entre \textbf{32 candidatos}.
+          \item \textbf{38,325 parámetros} entrenables; entrena en \textbf{0.11 s}.
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.08cm}
+      \begin{alertblock}{Diseño multiesemilla y hardware}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Ajuste BiGRU:} 6 ensayos en validación (\texttt{emb=128}, \texttt{H=64}, $p=0.3$, \texttt{batch=64}).
+          \item \textbf{Corrida final + ablación ($p=0.0$):} \textbf{3 semillas fijas (\texttt{42}, \texttt{123}, \texttt{2026})}, reportando media $\pm$ DE muestral ($\text{ddof}=1$).
+          \item \textbf{Hardware:} CPU Intel64 de 8 hilos (Windows 11, sin GPU, PyTorch 2.15+cpu).
+        \end{itemize}
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 6 — RESULTADOS PRINCIPALES EN PRUEBA (05:00 – 06:15 | E4)
+% -------------------------------------------------------------------------
+\setslide{Eliphelet N. Olvera Rodriguez}{05:00--06:15}{E4}
+\begin{frame}{Resultados principales en el conjunto de prueba ($n = 774$)}{Evaluación única en prueba: BiGRU ($p=0.3$) vs.\ línea base y ablación (media $\pm$ DE, 3 semillas)}
+  % Tabla comparativa con encabezado institucional AzulUPIIT y fila destacada GuindaPastel
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \scriptsize
+  \setlength{\tabcolsep}{3.4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \rowcolor{AzulUPIIT}
+    \textcolor{white}{\textbf{Modelo}} & \textcolor{white}{\textbf{Parám.}} & \textcolor{white}{\textbf{Tiempo (CPU)}} & \textcolor{white}{\textbf{PR-AUC}} & \textcolor{white}{\textbf{F1 macro}} & \textcolor{white}{\textbf{Precisión}} & \textcolor{white}{\textbf{Recall}} & \textcolor{white}{\textbf{AUROC}} \\
+    \midrule
+    TF-IDF + Reg.\ Logística & 38,325 & 0.11 s & 0.9847 & 0.9729 & 0.9677 & 0.9375 & 0.9967 \\
+    \rowcolor{GuindaPastel!80}
+    \textbf{BiGRU ($p=0.3$, propuesta)} & \textbf{455,297} & \textbf{47.9 $\pm$ 17.3 s} & \textbf{0.9913 $\pm$ 0.0034} & \textbf{0.9792 $\pm$ 0.0059} & 0.9653 $\pm$ 0.0155 & \textbf{0.9618 $\pm$ 0.0060} & \textbf{0.9979 $\pm$ 0.0009} \\
+    BiGRU ($p=0.0$, ablación) & 455,297 & 32.3 $\pm$ 4.1 s & 0.9851 $\pm$ 0.0016 & 0.9755 $\pm$ 0.0033 & \textbf{0.9891 $\pm$ 0.0108} & 0.9271 $\pm$ 0.0180 & 0.9952 $\pm$ 0.0013 \\
+    \bottomrule
+  \end{tabular}%
+  }
+
+  \vspace{0.15cm}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.58\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=4.35cm,keepaspectratio]{../results/figures/model_comparison.pdf}
+
+    \column{0.40\textwidth}
+      \begin{block}{Hallazgos principales}
+        \scriptsize
+        \begin{enumerate}\setlength{\itemsep}{3.5pt}
+          \item \textbf{Supera a la línea base:} PR-AUC $+0.0067$ (\textbf{$1.98\,\text{DE}$}) y F1 macro $+0.0063$ ($> 1\,\text{DE}$).
+          \item \textbf{Consistencia total:} las 3 semillas (\texttt{0.9878}, \texttt{0.9916}, \texttt{0.9946}) superaron a TF-IDF (\texttt{0.9847}).
+          \item \textbf{Mayor recuperación de spam:} $+2.43$ pp en \textit{recall} (\texttt{96.18\%}) con precisión comparable.
+          \item \textbf{Transparencia:} en validación TF-IDF fue ligeramente superior (\texttt{0.9834} vs.\ \texttt{0.9731}) y entrena en \texttt{0.11 s}.
+        \end{enumerate}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 7 — ABLACIÓN (DROPOUT) Y CURVAS DE APRENDIZAJE (06:15 – 07:10)
+% -------------------------------------------------------------------------
+\setslide{Eliphelet N. Olvera Rodriguez}{06:15--07:10}{E4}
+\begin{frame}{Estudio de ablación (\textit{Dropout}) y curvas de aprendizaje}{Comparación controlada ($p = 0.3$ vs.\ $p = 0.0$) bajo las mismas 3 semillas (\texttt{42}, \texttt{123}, \texttt{2026})}
+  \centering
+  \includegraphics[width=0.90\textwidth,height=3.95cm,keepaspectratio]{../results/figures/learning_curves.pdf}
+
+  \vspace{0.12cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.315\textwidth}
+      \begin{block}{1. Divergencia en val.}
+        \scriptsize
+        {\small\bfseries\color{AzulUPIIT} Desde época 4}\\[0.04cm]
+        Sin \textit{Dropout}, la brecha \textit{train--val} sube (\texttt{0.2405} $\to$ \texttt{0.2529}) y dispara parada temprana.
+      \end{block}
+    \column{0.315\textwidth}
+      \begin{alertblock}{2. Caída en prueba}
+        \scriptsize
+        {\small\bfseries\color{Guinda} $-3.47$ pp en Recall}\\[0.04cm]
+        PR-AUC cae $-0.0063$ y F1 macro $-0.0036$; duplica FN (precisión sube a \texttt{0.9891}).
+      \end{alertblock}
+    \column{0.33\textwidth}
+      \begin{exampleblock}{3. Conclusión de ablación}
+        \scriptsize
+        {\small\bfseries\color{Lavanda} \textit{Dropout} ($p=0.3$) esencial}\\[0.04cm]
+        Contiene la memorización de los 449 SMS spam de entrenamiento y sostiene la generalización.
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 8 — ANÁLISIS DE LOS 9 ERRORES EN PRUEBA (07:10 – 08:00 | E5)
+% -------------------------------------------------------------------------
+\setslide{Eliphelet N. Olvera Rodriguez}{07:10--08:00}{E5}
+\begin{frame}{Análisis cuantitativo de los 9 errores en prueba}{Mejor \textit{checkpoint} seleccionado en validación (semilla \texttt{42}, época 7, $\tau^* = 0.88$)}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=5.55cm,keepaspectratio]{../results/figures/confusion_matrix_test.pdf}
+
+    \column{0.52\textwidth}
+      \begin{tikzpicture}
+        \node[
+          rectangle,
+          rounded corners=4pt,
+          fill=guindaIPN,
+          text=white,
+          text width=\linewidth-12pt,
+          inner sep=5pt,
+          align=center,
+          font=\scriptsize\bfseries
+        ]{Solo 9 errores en 774 SMS (1.16\%) \ \textbar\ \ 5 FP \textbullet\ 4 FN};
+      \end{tikzpicture}
+
+      \vspace{0.12cm}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.48\textwidth}
+          \kpi[Azul]{1.55cm}{Longitud media}{31.78 vs.\ 16.00}{Errores casi duplican los tokens de los aciertos.}
+        \column{0.48\textwidth}
+          \kpi[Lavanda]{1.55cm}{Tasa OOV promedio}{11.03\% vs.\ 9.52\%}{Mayor proporción de palabras desconocidas.}
+      \end{columns}
+
+      \vspace{0.12cm}
+      \begin{block}{Resumen de los 9 casos auditados}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{5 Falsos Positivos (0.7\% ham):} cadenas virales / listas numeradas (\texttt{\#431}, \texttt{\#659}), jerga con 24--28\% OOV (\texttt{\#755}, \texttt{\#555}) y caso fronterizo (\texttt{\#377}, $\hat{p}=0.907$ con \textit{text/free/ring}).
+          \item \textbf{4 Falsos Negativos (4.2\% spam):} spam conversacional sin URL/teléfono (\texttt{\#213}, $\hat{p}=0.003$), tono personal con enlace (\texttt{\#673}), concatenación sin espacios (\texttt{\#450}, $\hat{p}=0.686$) y dominio inédito (\texttt{\#477}, $\hat{p}=0.725$).
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 9 — CAUSAS, LIMITACIONES, VALIDEZ Y ÉTICA (08:00 – 09:30 | E5)
+% -------------------------------------------------------------------------
+\setslide{Dante Molina López}{08:00--09:30}{E5}
+\begin{frame}{Causas de error, limitaciones, validez e implicaciones éticas}{Inspección cualitativa de casos críticos, amenazas a la validez y despliegue responsable}
+  {\scriptsize\bfseries\color{AzulUPIIT} CASOS ILUSTRATIVOS DE ERROR EN PRUEBA ($\tau^* = 0.88$)}\\[0.04cm]
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabularx}{\textwidth}{@{}lccL{4.8cm}Y@{}}
+    \toprule
+    \rowcolor{AzulUPIIT}
+    \textcolor{white}{\textbf{Caso}} & \textcolor{white}{$\hat{p}$} & \textcolor{white}{\textbf{OOV}} & \textcolor{white}{\textbf{Extracto del SMS}} & \textcolor{white}{\textbf{Causa probable}} \\
+    \midrule
+    \textbf{FP \#755} & 0.998 & 27.8\% & ``CERI U REBEL! SWEET DREAMZ...'' & Jerga fuera de vocabulario + signos \texttt{!}. \\
+    \rowcolor{AzulPastel!55}
+    \textbf{FN \#213} & 0.003 & 0.0\% & ``Xmas \& New Years Eve tickets...'' & Tono conversacional sin URL, teléfono ni monto. \\
+    \textbf{FN \#450 / \#477} & 0.686 / 0.725 & 3.1--6.7\% & ``...minmoremobs...'' / ``Cashbin.co.uk'' & Palabras concatenadas o dominio inédito bajo $\tau^*=0.88$. \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.12cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\textwidth}
+      \begin{block}{4 limitaciones y amenazas a la validez}
+        \scriptsize
+        \begin{enumerate}\setlength{\itemsep}{2pt}
+          \item \textbf{Deriva temporal e idiomática:} corpus de 2011 solo en inglés (sin \textit{smishing} moderno ni español).
+          \item \textbf{Cobertura léxica finita:} $|V|=2{,}973$ desde cero sobre 449 spam (OOV de 9.53\% en prueba).
+          \item \textbf{Sin tiempo ni remitente:} impidió partición temporal/emisor (mitigada con deduplicación estricta).
+          \item \textbf{Asimetría de corridas:} \texttt{liblinear} determinista (1 corrida) frente a 3 semillas de BiGRU.
+        \end{enumerate}
+      \end{block}
+
+    \column{0.475\textwidth}
+      \begin{alertblock}{Ética y despliegue responsable (R8)}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Licencia:} uso conforme a \textbf{CC BY 4.0}.
+          \item \textbf{Asimetría de costos:} un FP bloquea un código bancario 2FA o cita; un FN expone a fraude.
+          \item \textbf{Sesgo dialectal:} mayor OOV en jerga informal incrementa falsos positivos.
+          \item \textbf{Mitigación operativa:} \textbf{cuarentena revisable + umbral $\tau$ configurable}; \emph{nunca borrado automático}.
+        \end{itemize}
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 10 — DEMOSTRACIÓN EN VIVO (09:30 – 10:45 | E6: 1 min demo)
+% -------------------------------------------------------------------------
+\setslide{Dante Molina López}{09:30--10:45}{E6 (Demo 1 min)}
+\begin{frame}{Demostración en vivo del sistema (\texttt{src/demo.py})}{Clasificación en tiempo real en CPU cargando el \textit{checkpoint} entrenado}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.64\textwidth}
+      % Bloque visual tipo terminal con comando y salida esperada (sin ligaduras)
+      \begin{tikzpicture}
+        \node[fill=termBg,draw=AzulUPIIT,line width=1.1pt,rounded corners=4pt,inner sep=6.5pt,text width=0.93\linewidth,align=left] {
+          {\scriptsize\ttfamily\color{termCyan}\$ python src/demo.py -\/-examples -\/-interactive}\\[0.08cm]
+          {\tiny\ttfamily\color{termText}%
+          ====================================================================\\
+          \ \ DEMO EN VIVO -\/- FILTRO DE SMS SPAM (BiGRU con Embeddings, PyTorch)\\
+          \ \ Checkpoint: results/best\_gru\_model.pt (1.80 MB) | Seed: 42 (ep. 7)\\
+          \ \ Parametros: 455,297 | Vocab (train): 2,973 | Umbral tau*: 0.88 | cpu\\
+          ====================================================================\\[0.10cm]
+          {\color{termYellow}[2] HAM con codigo/numero}\\
+          \ \ SMS\ \ \ \ \ \ \ \ \ \ : "Reminder: your appointment at the clinic is at 10:30am..."\\
+          \ \ Prob. SPAM\ \ \ : 0.0036 ( 0.36\%) [-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-|-\/-\/-] | tau*=0.88\\
+          \ \ Clasificacion: {\color{termGreen}\bfseries [ HAM ]} \ (latencia: 1.42 ms)\\[0.10cm]
+          {\color{termYellow}[3] SPAM premio + telefono}\\
+          \ \ SMS\ \ \ \ \ \ \ \ \ \ : "URGENT! You have won a \pounds 1000 cash prize! Call 09061701461..."\\
+          \ \ Prob. SPAM\ \ \ : 1.0000 (100.00\%) [\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#+\#\#\#] | tau*=0.88\\
+          \ \ Clasificacion: {\color{termRed}\bfseries >\/{}>\/{}> SPAM <\/{}<\/{}<} \ (latencia: 1.58 ms) | {\color{termCyan}<MONEY>, <PHONE>}\\[0.10cm]
+          {\color{termCyan}SMS >} URGENT: Your bank card is locked. Verify at www.secure-check.com\\
+          \ \ Clasificacion: {\color{termRed}\bfseries >\/{}>\/{}> SPAM <\/{}<\/{}<} \ (latencia: $\sim$1--3 ms) | {\color{termCyan}<URL>}\\
+          {\color{termCyan}SMS >} salir
+          }
+        };
+      \end{tikzpicture}
+
+    \column{0.34\textwidth}
+      \begin{block}{Ficha del \textit{checkpoint}}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \texttt{results/best\_gru\_model.pt} (\textbf{1.80 MB}).
+          \item Semilla \texttt{42} (época 7), $|V|=2{,}973$.
+          \item Umbral calibrado: \textbf{$\tau^* = 0.88$}.
+          \item Inferencia CPU (\texttt{eval()} + \texttt{no\_grad()}): \textbf{$\sim$1--3 ms/SMS}.
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.06cm}
+      \begin{exampleblock}{Protocolo exacto (1:00 min)}
+        \scriptsize
+        \begin{enumerate}\setlength{\itemsep}{1.5pt}
+          \item \textbf{0:00--0:15:} Ejecutar comando y ficha.
+          \item \textbf{0:15--0:30:} Ejemplos HAM y SPAM.
+          \item \textbf{0:30--0:55:} SMS nuevo en vivo.
+          \item \textbf{0:55--1:00:} \texttt{salir} y cierre.
+        \end{enumerate}
+        \vspace{0.03cm}
+        \textbf{Plan B:} video grabado de 1:00 min listo ante imprevisto.
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% DIAPOSITIVA 11 — CONCLUSIONES Y TRABAJO FUTURO (10:45 – 12:00 | Cierre)
+% -------------------------------------------------------------------------
+\setslide{Dante Molina López}{10:45--12:00}{Cierre / E8}
+\begin{frame}{Conclusiones, verificación de hipótesis y trabajo futuro}{Síntesis de evidencia reproducible y hoja de ruta técnica}
+  % Respuesta directa a la hipótesis en recuadro pastel institucional
+  \callout[Lavanda]{Hipótesis confirmada:}{%
+    En UCI deduplicado sin fuga, \textbf{BiGRU ($p=0.3$)} supera a TF-IDF + Regresión Logística en \textbf{PR-AUC} (\texttt{0.9913 $\pm$ 0.0034} vs.\ \texttt{0.9847}, $+1.98\,\text{DE}$), \textbf{F1 macro} (\texttt{0.9792} vs.\ \texttt{0.9729}) y \textbf{recall spam} ($+2.43$ pp), entrenando en $< 1$ min en CPU.%
+  }
+
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.475\textwidth}
+      \begin{block}{3 aprendizajes centrales}
+        \scriptsize
+        \begin{enumerate}\setlength{\itemsep}{2.5pt}
+          \item \textbf{Deduplicación previa:} eliminar 415 duplicados evita fuga oculta y asegura evaluación realista.
+          \item \textbf{\textit{Dropout} ($p=0.3$):} previene sobreajuste temprano y sostiene el \textit{recall} ($+3.47$ pp frente a la ablación).
+          \item \textbf{Calibración de $\tau^*$ en validación:} corrige el desplazamiento probabilístico introducido por $w_{\text{pos}}=7.04$.
+        \end{enumerate}
+      \end{block}
+
+    \column{0.495\textwidth}
+      \begin{alertblock}{4 pasos concretos de trabajo futuro}
+        \scriptsize
+        \begin{enumerate}\setlength{\itemsep}{2pt}
+          \item \textbf{Subpalabras (BPE)} o \textit{embeddings} de caracteres para abatir el 9.53\% OOV y texto concatenado.
+          \item \textbf{Corpus multilingües actuales} (incl.\ español) con \textbf{partición temporal} para medir deriva de \textit{smishing}.
+          \item \textbf{Calibración (\textit{temperature scaling})} acoplada a matrices de costo asimétricas (2FA vs.\ fraude).
+          \item \textbf{Cuantización INT8} para despliegue móvil de mínima huella y latencia.
+        \end{enumerate}
+      \end{alertblock}
+  \end{columns}
+
+  \vspace{0.10cm}
+  % Franja de cierre institucional con logotipos IPN y UPIIT (estilo Lámina 21 de la plantilla)
+  \begin{tikzpicture}
+    \node[
+      rectangle,
+      rounded corners=4pt,
+      draw=AzulUPIIT!55,
+      fill=AzulPastel!45,
+      line width=0.8pt,
+      text width=\textwidth-16pt,
+      inner xsep=6pt,
+      inner ysep=3.5pt
+    ]{%
+      \begin{minipage}[c]{0.09\linewidth}
+        \centering
+        \includegraphics[height=0.95cm, keepaspectratio]{logo.jpg}
+      \end{minipage}%
+      \hfill
+      \begin{minipage}[c]{0.72\linewidth}
+        \centering
+        {\small\bfseries\color{guindaIPN} ¡Gracias por su atención! Preguntas técnicas (5 min).}\\[0.04cm]
+        {\scriptsize \textbf{\color{AzulUPIIT} Repositorio:} \texttt{README.md} \textbullet\ \texttt{requirements.txt} \textbullet\ \texttt{src/} \textbullet\ \texttt{results/best\_gru\_model.pt}}\\[0.02cm]
+        {\scriptsize\color{guindaIPN}\textit{``La Técnica al Servicio de la Patria''}}
+      \end{minipage}%
+      \hfill
+      \begin{minipage}[c]{0.15\linewidth}
+        \centering
+        \includegraphics[width=1.85cm, keepaspectratio]{UPIIT.jpg}
+      \end{minipage}%
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\end{document}

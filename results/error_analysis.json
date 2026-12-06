@@ -1,0 +1,238 @@
+{
+  "model_evaluated": {
+    "checkpoint_path": "results/best_gru_model.pt",
+    "seed": 42,
+    "threshold": 0.88,
+    "test_metrics": {
+      "pr_auc": 0.987847,
+      "f1_macro": 0.973363,
+      "precision": 0.948454,
+      "recall": 0.958333,
+      "f1_spam": 0.953368,
+      "precision_macro": 0.971273,
+      "recall_macro": 0.975479,
+      "roc_auc": 0.996927,
+      "accuracy": 0.988372,
+      "confusion_matrix": {
+        "tn": 673,
+        "fp": 5,
+        "fn": 4,
+        "tp": 92
+      }
+    }
+  },
+  "summary": {
+    "test_total": 774,
+    "total_errors": 9,
+    "error_rate": 0.011628,
+    "false_positives_count": 5,
+    "false_negatives_count": 4,
+    "avg_oov_ratio_correct": 0.0952,
+    "avg_oov_ratio_errors": 0.1103,
+    "avg_tokens_correct": 16.0,
+    "avg_tokens_errors": 31.78,
+    "probable_cause_counts": {
+      "spam_conversacional_sin_entidades": 1,
+      "frontera_de_decision": 1,
+      "ham_con_marcadores_numericos_o_enlaces": 3,
+      "patron_spam_atipico": 3,
+      "alto_oov_en_ham": 1
+    }
+  },
+  "false_positives": [
+    {
+      "test_index": 755,
+      "error_type": "false_positive",
+      "true_label": "ham",
+      "pred_label": "spam",
+      "prob_spam": 0.998419,
+      "threshold": 0.88,
+      "text": "CERI U REBEL! SWEET DREAMZ ME LITTLE BUDDY!! C YA 2MORO! WHO NEEDS BLOKES",
+      "num_tokens": 18,
+      "oov_count": 5,
+      "oov_ratio": 0.2778,
+      "oov_tokens": [
+        "ceri",
+        "rebel",
+        "dreamz",
+        "buddy",
+        "blokes"
+      ],
+      "special_signals": [],
+      "probable_cause_category": "alto_oov_en_ham",
+      "probable_cause_explanation": "Mensaje legítimo con alta proporción de tokens <UNK> (28%), dificultando su desambiguación semántica."
+    },
+    {
+      "test_index": 555,
+      "error_type": "false_positive",
+      "true_label": "ham",
+      "pred_label": "spam",
+      "prob_spam": 0.993285,
+      "threshold": 0.88,
+      "text": "Been running but only managed 5 minutes and then needed oxygen! Might have to resort to the roller option!",
+      "num_tokens": 21,
+      "oov_count": 5,
+      "oov_ratio": 0.2381,
+      "oov_tokens": [
+        "managed",
+        "oxygen",
+        "resort",
+        "roller",
+        "option"
+      ],
+      "special_signals": [
+        "<NUM>"
+      ],
+      "probable_cause_category": "ham_con_marcadores_numericos_o_enlaces",
+      "probable_cause_explanation": "Mensaje legítimo (ham) que contiene números, códigos, enlaces o símbolos frecuentes en spam (<PHONE>/<NUM>/<URL>/<MONEY>)."
+    },
+    {
+      "test_index": 431,
+      "error_type": "false_positive",
+      "true_label": "ham",
+      "pred_label": "spam",
+      "prob_spam": 0.973217,
+      "threshold": 0.88,
+      "text": "Rose for red,red for blood,blood for heart,heart for u. But u for me.... Send tis to all ur friends.. Including me.. If u like me.. If u get back, 1-u r poor in relation! 2-u need some 1 to support 3-u r frnd 2 many 4-some1 luvs u 5+- some1 is praying god to marry u.:-) try it....",
+      "num_tokens": 67,
+      "oov_count": 4,
+      "oov_ratio": 0.0597,
+      "oov_tokens": [
+        "tis",
+        "luvs",
+        "praying",
+        "marry"
+      ],
+      "special_signals": [
+        "<NUM>"
+      ],
+      "probable_cause_category": "ham_con_marcadores_numericos_o_enlaces",
+      "probable_cause_explanation": "Mensaje legítimo (ham) que contiene números, códigos, enlaces o símbolos frecuentes en spam (<PHONE>/<NUM>/<URL>/<MONEY>)."
+    },
+    {
+      "test_index": 659,
+      "error_type": "false_positive",
+      "true_label": "ham",
+      "pred_label": "spam",
+      "prob_spam": 0.949281,
+      "threshold": 0.88,
+      "text": "This message is from a great Doctor in India:-): 1) Do not drink APPY FIZZ. It contains Cancer causing age",
+      "num_tokens": 20,
+      "oov_count": 4,
+      "oov_ratio": 0.2,
+      "oov_tokens": [
+        "appy",
+        "fizz",
+        "contains",
+        "causing"
+      ],
+      "special_signals": [
+        "<NUM>"
+      ],
+      "probable_cause_category": "ham_con_marcadores_numericos_o_enlaces",
+      "probable_cause_explanation": "Mensaje legítimo (ham) que contiene números, códigos, enlaces o símbolos frecuentes en spam (<PHONE>/<NUM>/<URL>/<MONEY>)."
+    },
+    {
+      "test_index": 377,
+      "error_type": "false_positive",
+      "true_label": "ham",
+      "pred_label": "spam",
+      "prob_spam": 0.906962,
+      "threshold": 0.88,
+      "text": "Forgot you were working today! Wanna chat, but things are ok so drop me a text when you're free / bored etc and i'll ring. Hope all is well, nose essay and all xx",
+      "num_tokens": 34,
+      "oov_count": 2,
+      "oov_ratio": 0.0588,
+      "oov_tokens": [
+        "nose",
+        "essay"
+      ],
+      "special_signals": [],
+      "probable_cause_category": "frontera_de_decision",
+      "probable_cause_explanation": "Mensaje ham con vocabulario promocional o urgente cuya probabilidad superó ligeramente el umbral."
+    }
+  ],
+  "false_negatives": [
+    {
+      "test_index": 213,
+      "error_type": "false_negative",
+      "true_label": "spam",
+      "pred_label": "ham",
+      "prob_spam": 0.002749,
+      "threshold": 0.88,
+      "text": "Xmas & New Years Eve tickets are now on sale from the club, during the day from 10am till 8pm, and on Thurs, Fri & Sat night this week. They're selling fast!",
+      "num_tokens": 31,
+      "oov_count": 0,
+      "oov_ratio": 0.0,
+      "oov_tokens": [],
+      "special_signals": [],
+      "probable_cause_category": "spam_conversacional_sin_entidades",
+      "probable_cause_explanation": "Spam redactado en tono conversacional/informativo sin teléfonos, enlaces ni montos monetarios explícitos."
+    },
+    {
+      "test_index": 673,
+      "error_type": "false_negative",
+      "true_label": "spam",
+      "pred_label": "ham",
+      "prob_spam": 0.326428,
+      "threshold": 0.88,
+      "text": "Guess who am I?This is the first time I created a web page WWW.ASJESUS.COM read all I wrote. I'm waiting for your opinions. I want to be your friend 1/1",
+      "num_tokens": 33,
+      "oov_count": 2,
+      "oov_ratio": 0.0606,
+      "oov_tokens": [
+        "wrote",
+        "opinions"
+      ],
+      "special_signals": [
+        "<NUM>",
+        "<URL>"
+      ],
+      "probable_cause_category": "patron_spam_atipico",
+      "probable_cause_explanation": "Estructura léxica poco representada entre los 449 mensajes spam de entrenamiento."
+    },
+    {
+      "test_index": 450,
+      "error_type": "false_negative",
+      "true_label": "spam",
+      "pred_label": "ham",
+      "prob_spam": 0.685906,
+      "threshold": 0.88,
+      "text": "Can U get 2 phone NOW? I wanna chat 2 set up meet Call me NOW on 09096102316 U can cum here 2moro Luv JANE xx Calls£1/minmoremobsEMSPOBox45PO139WA",
+      "num_tokens": 32,
+      "oov_count": 1,
+      "oov_ratio": 0.0312,
+      "oov_tokens": [
+        "minmoremobsemspobox"
+      ],
+      "special_signals": [
+        "<MONEY>",
+        "<NUM>",
+        "<PHONE>"
+      ],
+      "probable_cause_category": "patron_spam_atipico",
+      "probable_cause_explanation": "Estructura léxica poco representada entre los 449 mensajes spam de entrenamiento."
+    },
+    {
+      "test_index": 477,
+      "error_type": "false_negative",
+      "true_label": "spam",
+      "pred_label": "ham",
+      "prob_spam": 0.724809,
+      "threshold": 0.88,
+      "text": "Cashbin.co.uk (Get lots of cash this weekend!) www.cashbin.co.uk Dear Welcome to the weekend We have got our biggest and best EVER cash give away!! These..",
+      "num_tokens": 30,
+      "oov_count": 2,
+      "oov_ratio": 0.0667,
+      "oov_tokens": [
+        "cashbin",
+        "biggest"
+      ],
+      "special_signals": [
+        "<URL>"
+      ],
+      "probable_cause_category": "patron_spam_atipico",
+      "probable_cause_explanation": "Estructura léxica poco representada entre los 449 mensajes spam de entrenamiento."
+    }
+  ]
+}

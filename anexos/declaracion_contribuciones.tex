@@ -1,0 +1,75 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{newtxtext}
+\usepackage[margin=2.0cm,top=1.8cm,bottom=1.8cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% Encabezado institucional compacto
+\begin{center}
+    {\large\bfseries DECLARACIÓN DE CONTRIBUCIONES DEL EQUIPO}\\[3pt]
+    {\small\textsc{Instituto Politécnico Nacional (IPN) --- Unidad Profesional Interdisciplinaria en Ingeniería Campus Tlaxcala (UPIIT--IPN)}}\\[2pt]
+    {\small Redes Neuronales y Aprendizaje Profundo $\cdot$ Ingeniería en Inteligencia Artificial (VI semestre) $\cdot$ Docente: Dr. Ricardo Ramos Aguilar}
+\end{center}
+
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+
+{\small
+\textbf{Proyecto:} Detección de SMS no deseados mediante una red neuronal recurrente bidireccional GRU con \textit{embeddings} (UCI SMS Spam Collection). \hfill \textbf{Entrega:} 8 de diciembre de 2026.
+}
+
+\vspace{6pt}
+
+{\small
+Los abajo firmantes declaramos las tareas concretas desarrolladas por cada integrante durante la planeación, implementación, experimentación, redacción científica y preparación de la exposición del proyecto final:
+}
+
+\vspace{6pt}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}L{4.1cm}Y@{}}
+\toprule
+\textbf{Integrante} & \textbf{Contribuciones y tareas concretas realizadas} \\
+\midrule
+\textbf{Eduardo Manuel\newline Padilla Niño} &
+Definición formal del problema e hipótesis verificable; canalización de descarga, deduplicación estricta (415 duplicados removidos) y partición estratificada 70/15/15 sin fuga (\texttt{download\_data.py}, \texttt{preprocess.py}); implementación de \texttt{SMSGRUClassifier} y protocolo multiesemilla (\texttt{42, 123, 2026}) en PyTorch (\texttt{model\_gru.py}, \texttt{train\_gru.py}); desarrollo del script de demostración en vivo (\texttt{demo.py}) y registro en \texttt{BITACORA\_IA.md}. \\
+\midrule
+\textbf{Eliphelet Natanael\newline Olvera Rodriguez} &
+Implementación, búsqueda en malla en validación y evaluación única en prueba de la línea base TF-IDF + Regresión Logística (\texttt{train\_baseline.py}); ejecución y análisis del estudio de ablación sin \textit{Dropout}; generación de figuras vectoriales en escala de grises y auditoría exhaustiva de los 9 errores en prueba (5~FP y 4~FN en \texttt{evaluate\_errors.py}); análisis de limitaciones e implicaciones éticas. \\
+\midrule
+\textbf{Dante Molina López} &
+Revisión y verificación bibliográfica en fuentes originales (13 referencias con DOI/URL en \texttt{referencias.bib}); redacción y maquetación del artículo científico en plantilla oficial LNCS de Springer (\texttt{reporte.tex}, \texttt{reporte.pdf}), incluido el diagrama TikZ de arquitectura; diseño de la presentación oral cronometrada (12~min), documentación de reproducibilidad (\texttt{README.md}) y auditoría final de entregables. \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{6pt}
+
+{\footnotesize
+\textbf{Responsabilidad compartida:} Todos los integrantes revisaron el código completo, verificaron la reproducibilidad de los resultados y los argumentos del artículo LNCS, y están en condiciones de responder preguntas técnicas sobre la metodología, la implementación y el modelo evaluado.
+}
+
+\vspace{16pt}
+
+{\footnotesize
+\begin{tabularx}{\textwidth}{@{} >{\centering\arraybackslash}X @{\hspace{12pt}} >{\centering\arraybackslash}X @{\hspace{12pt}} >{\centering\arraybackslash}X @{}}
+\rule{4.6cm}{0.4pt} & \rule{4.6cm}{0.4pt} & \rule{4.6cm}{0.4pt} \\
+Eduardo Manuel Padilla Niño & Eliphelet Natanael Olvera Rodriguez & Dante Molina López
+\end{tabularx}
+}
+
+\end{document}

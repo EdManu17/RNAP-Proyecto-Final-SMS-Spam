@@ -1,0 +1,7 @@
+layer,module,input_shape,output_shape,trainable_params,non_trainable_params,total_params,details
+embedding,"nn.Embedding(2973, 128, padding_idx=0)","(B, 80)","(B, 80, 128)",380544,0,380544,Representación densa aprendida desde cero (vocabulario de train)
+emb_dropout,nn.Dropout(p=0.3),"(B, 80, 128)","(B, 80, 128)",0,0,0,Regularización sobre embeddings (activo solo en train)
+gru,"nn.GRU(128, 64, num_layers=1, bidirectional=True)","(B, 80, 128)","(B, 80, 128)",74496,0,74496,Recurrente bidireccional con pack_padded_sequence
+pooling (mean_max),MaskedMeanMaxPool,"(B, 80, 128)","(B, 256)",0,0,0,Concatenación de mean-pooling y max-pooling enmascarados sobre tokens válidos
+head_dropout,nn.Dropout(p=0.3),"(B, 256)","(B, 256)",0,0,0,Regularización previa a la capa lineal de clasificación
+classifier,"nn.Linear(256, 1)","(B, 256)","(B,)",257,0,257,Logit binario (entrada directa a BCEWithLogitsLoss)

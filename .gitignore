@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Archivos temporales de compilación LaTeX / BibTeX / Beamer
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+reporte/DescriptionTexts.txt
+
+# Documento de instrucciones del curso (no publicar en el repositorio)
+planteamiento_proyecto.pdf
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Nota: NO ignorar los artefactos requeridos para reproducibilidad y entrega:
+# - results/best_gru_model.pt (< 100 MB)
+# - results/figures/
+# - reporte/reporte.pdf
+# - anexos/

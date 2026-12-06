@@ -1,0 +1,4 @@
+model,seeds,num_parameters,train_time_seconds,pr_auc,f1_macro,precision,recall,roc_auc,pr_auc_mean,pr_auc_std,f1_macro_mean,f1_macro_std,precision_mean,precision_std,recall_mean,recall_std,roc_auc_mean,roc_auc_std
+TF-IDF + LogisticRegression (Línea base),42,38325,0.1064,0.9847,0.9729,0.9677,0.9375,0.9967,0.984658,0.0,0.972879,0.0,0.967742,0.0,0.9375,0.0,0.996666,0.0
+GRU propuesta (Embedding + BiGRU + Dropout),"42,123,2026",455297,47.86 ± 17.28 s,0.9913 ± 0.0034,0.9792 ± 0.0059,0.9653 ± 0.0155,0.9618 ± 0.0060,0.9979 ± 0.0009,0.991338,0.003371,0.979176,0.005853,0.965274,0.015488,0.961805,0.006014,0.997875,0.000903
+GRU ablación (sin Dropout),"42,123,2026",455297,32.29 ± 4.12 s,0.9851 ± 0.0016,0.9755 ± 0.0033,0.9891 ± 0.0108,0.9271 ± 0.0180,0.9952 ± 0.0013,0.985062,0.001642,0.975536,0.003271,0.989086,0.010756,0.927084,0.018042,0.995247,0.001332

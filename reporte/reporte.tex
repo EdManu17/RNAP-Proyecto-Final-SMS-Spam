@@ -1,0 +1,315 @@
+\RequirePackage{amsmath}
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\title{Detección de SMS no deseados mediante una red neuronal recurrente bidireccional GRU con embeddings}
+\titlerunning{Detección de SMS no deseados mediante BiGRU con embeddings}
+
+\author{Eduardo Manuel Padilla Niño\inst{1} \and
+Eliphelet Natanael Olvera Rodriguez\inst{1} \and
+Dante Molina López\inst{1}}
+
+\authorrunning{E. M. Padilla Niño et al.}
+
+\institute{Unidad Profesional Interdisciplinaria en Ingeniería Campus Tlaxcala (UPIIT),\\
+Instituto Politécnico Nacional (IPN), Tlaxcala, México\\
+\email{\{epadillan, eolverar, dmolinal\}@alumno.ipn.mx}}
+
+\maketitle
+
+\begin{abstract}
+El servicio de mensajes cortos (SMS) sigue siendo un canal crítico para alertas bancarias, códigos de verificación y comunicación personal, pero su alta tasa de apertura lo convierte en blanco frecuente de publicidad abusiva y ataques de suplantación (\textit{smishing}). El filtrado automático de SMS presenta tres retos: textos breves con jerga informal, fuerte desbalance entre mensajes legítimos (\textit{ham}) y no deseados (\textit{spam}), y el riesgo de fuga de datos cuando existen duplicados sin depurar. En este trabajo proponemos un clasificador basado en una red neuronal recurrente bidireccional de unidades con compuertas (BiGRU) con \textit{embeddings} aprendidos desde cero, agregación enmascarada (\textit{mean/max pooling}), regularización mediante \textit{Dropout} y pérdida \texttt{BCEWithLogitsLoss} ponderada por clase, evaluado frente a una línea base TF-IDF con Regresión Logística y una ablación sin \textit{Dropout}. Utilizamos el conjunto público UCI SMS Spam Collection (5,574 mensajes originales), reducido a 5,159 mensajes únicos tras deduplicación estricta y dividido en particiones estratificadas fijas 70/15/15 sin fuga. Promediando tres semillas aleatorias sobre el conjunto de prueba, la BiGRU propuesta alcanzó un PR-AUC de $0.9913 \pm 0.0034$, F1 macro de $0.9792 \pm 0.0059$ y recuperación de spam de $0.9618 \pm 0.0060$, superando tanto a la línea base (PR-AUC de $0.9847$, F1 macro de $0.9729$) como a la ablación sin \textit{Dropout} (PR-AUC de $0.9851 \pm 0.0016$). Concluimos que una BiGRU compacta de 455,297 parámetros, entrenable en menos de un minuto en CPU, captura dependencias secuenciales útiles y ofrece un filtro efectivo y reproducible.
+
+\keywords{Filtrado de SMS spam \and Redes neuronales recurrentes \and BiGRU \and Procesamiento de lenguaje natural \and Clases desbalanceadas.}
+\end{abstract}
+
+% =========================================================================
+% 1. INTRODUCCIÓN Y PLANTEAMIENTO
+% =========================================================================
+\section{Introducción y planteamiento}
+
+A pesar del auge de la mensajería instantánea, el servicio de mensajes cortos (SMS) conserva un rol indispensable en la infraestructura móvil por su alcance universal en autenticación de doble factor, avisos bancarios, citas médicas y alertas institucionales. Esta ubicuidad incentiva el envío masivo de publicidad abusiva y fraude (\textit{smishing}), afectando a dos usuarios beneficiados: los \emph{usuarios finales}, cuya atención y seguridad financiera quedan expuestas, y los \emph{operadores o plataformas de mensajería}, que deben decidir automáticamente si entregar un SMS en la bandeja principal o desviarlo a cuarentena~\cite{delany2012}.
+
+Formalmente, el problema se formula como clasificación binaria supervisada de texto corto desbalanceado: dada una secuencia de tokens $x = (w_1, \dots, w_T)$ de un SMS, el sistema estima $\hat{p} = P(y = 1 \mid x) \in [0,1]$ y predice $\hat{y} \in \{0, 1\}$ ($0 = \textit{ham}$, $1 = \textit{spam}$). Los clasificadores clásicos de bolsa de palabras (TF-IDF) operan sobre frecuencias aisladas y pierden el orden contextual cuando los SMS mezclan abreviaturas, jerga y frases breves. El uso de redes neuronales recurrentes se justifica por la naturaleza secuencial del lenguaje: los \textit{embeddings} densos y las compuertas recurrentes capturan dependencias bidireccionales y relaciones no lineales entre términos~\cite{aggarwal2018,cho2014}.
+
+\subsubsection{Hipótesis y objetivo.}
+Formulamos la siguiente hipótesis verificable: \emph{sobre el corpus UCI SMS Spam Collection deduplicado (5,159 mensajes únicos, partición estratificada fija 70/15/15 sin fuga), una red BiGRU con embeddings aprendidos desde cero, regularización Dropout y pérdida ponderada por clase supera a una línea base TF-IDF + Regresión Logística en el conjunto de prueba en la métrica principal PR-AUC y en F1 macro, con una mejora superior a la variabilidad entre semillas.} El objetivo es diseñar, implementar y evaluar bajo un protocolo reproducible dicho clasificador neuronal frente a la línea base y a una ablación controlada.
+
+\subsubsection{Contribuciones.}
+Este trabajo aporta: (1) una canalización sin fuga sobre UCI SMS Spam Collection que elimina 415 duplicados antes de dividir (70/15/15) y ajusta vocabularios, pesos y umbrales solo en entrenamiento y validación~\cite{kapoor2023}; (2) una arquitectura BiGRU ligera (455,297 parámetros, 1.80\,MB) con normalización determinista de entidades SMS y \textit{masked mean/max pooling}, entrenable en CPU en menos de un minuto; (3) una evaluación multiesemilla (\texttt{42}, \texttt{123}, \texttt{2026}) con PR-AUC y F1 macro más una ablación controlada sobre \textit{Dropout}; y (4) una auditoría completa de todos los falsos positivos y falsos negativos en prueba, junto con limitaciones e implicaciones éticas.
+
+% =========================================================================
+% 2. TRABAJOS RELACIONADOS
+% =========================================================================
+\section{Trabajos relacionados}
+
+El filtrado automático de SMS ha transitado de modelos estadísticos adaptados del correo electrónico hacia redes neuronales profundas. La Tabla~\ref{tab:trabajos} compara seis artículos científicos revisados por pares según enfoque, datos y métricas.
+
+\begin{table}[t]
+\centering
+\caption{Comparación de artículos revisados por pares sobre detección de SMS spam por enfoque, conjunto de datos y métricas principales.}
+\label{tab:trabajos}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}L{2.2cm}L{2.85cm}L{2.3cm}Y@{}}
+\toprule
+\textbf{Trabajo} & \textbf{Enfoque} & \textbf{Datos} & \textbf{Métricas y hallazgos} \\
+\midrule
+Almeida et al. (2011)~\cite{almeida2011} & SVM, NB, C4.5 sobre bolsa de palabras & UCI SMS Spam (5,574) & Exactitud, MCC, SC\%, BH\%; SVM estableció la referencia clásica inicial. \\
+Delany et al. (2012)~\cite{delany2012} & NB, SVM, $k$-NN + TF-IDF y ganancia de inf. & Corpus propios y públicos de SMS & Exactitud (97--98\%), recall, F1 y FPR ($<0.1\%$ tras selección de rasgos). \\
+Jain et al. (2019)~\cite{jain2019} & Semantic LSTM (Word2Vec 300d + WordNet) & UCI SMS Spam y Twitter & Exactitud, precisión, recall y F1; supera a SVM, NB, ANN y RF en jerga. \\
+Roy et al. (2020)~\cite{roy2020} & CNN y LSTM con extracción automática & UCI SMS Spam (5,574) & Exactitud (99.44\% CNN), precisión, recall y F1 sin ingeniería manual. \\
+Ghourabi et al. (2020)~\cite{ghourabi2020} & Híbrido secuencial CNN-LSTM & SMS árabe e inglés (incl. UCI) & Exactitud (98.37\%) y F1 (0.9148); supera a clásicos y redes aisladas. \\
+Liu et al. (2021)~\cite{liu2021} & Spam Transformer con autoatención & UCI SMS Spam v.1 & Exactitud (98.92\%), F1 (0.9613) y recall (0.9451); mayor costo en memoria. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+En los enfoques clásicos, Almeida et al.~\cite{almeida2011} publicaron el corpus UCI SMS Spam Collection (5,574 mensajes) y mostraron el liderazgo de SVM en MCC y exactitud. Delany et al.~\cite{delany2012} evidenciaron que la brevedad y jerga de los SMS exigen priorizar la tasa de falsos positivos (FPR) por encima de la exactitud global mediante TF-IDF y selección de rasgos. Posteriormente, el aprendizaje profundo reemplazó la ingeniería manual: Jain et al.~\cite{jain2019} enriquecieron una LSTM con Word2Vec, WordNet y ConceptNet para mitigar términos desconocidos; Roy et al.~\cite{roy2020} evaluaron CNN y LSTM alcanzando 99.44\% de exactitud con CNN; Ghourabi et al.~\cite{ghourabi2020} integraron CNN-LSTM en SMS bilingües (98.37\% de exactitud, F1 de 0.9148); y Liu et al.~\cite{liu2021} aplicaron un \textit{Spam Transformer} (98.92\% de exactitud, F1 de 0.9613, recall de 0.9451).
+
+\subsubsection{Hueco que aborda este proyecto.}
+Tres brechas metodológicas motivan nuestra propuesta: (i) la mayoría de estudios previos operan sobre los 5,574 registros sin reportar la eliminación previa de 415 duplicados, introduciendo fuga entre particiones~\cite{kapoor2023}; (ii) prevalecen reportes de exactitud sobre una sola ejecución sin emplear PR-AUC para datos desbalanceados~\cite{saito2015}, variabilidad entre semillas ni ablaciones de regularización; y (iii) las arquitecturas con Word2Vec externo o Transformers resultan costosas frente a una BiGRU compacta~\cite{cho2014}. Este trabajo cubre ese hueco evaluando una BiGRU ligera bajo un protocolo deduplicado sin fuga, multiesemilla, con PR-AUC y auditoría exhaustiva de errores.
+
+% =========================================================================
+% 3. METODOLOGÍA Y PROPUESTA
+% =========================================================================
+\section{Metodología y propuesta}
+
+\subsection{Arquitectura propuesta y justificación}
+El modelo \texttt{SMSGRUClassifier} procesa cada SMS crudo en minúsculas mediante un tokenizador determinista fila por fila que normaliza entidades de alta cardinalidad con expresiones regulares fijas: enlaces (\texttt{<URL>}), correos (\texttt{<EMAIL>}), montos monetarios en libras (\pounds), dólares (\$) o euros (\texttt{<MONEY>}), teléfonos o códigos de $\ge 4$ dígitos (\texttt{<PHONE>}) y números (\texttt{<NUM>}), conservando signos expresivos (\texttt{! ? \pounds{} \$ \% +}). Las secuencias se truncan a $L_{\max}=80$ tokens con relleno dinámico (\texttt{<PAD>}, índice 0). La Fig.~\ref{fig:arquitectura} ilustra el flujo del sistema y la Tabla~\ref{tab:arquitectura} especifica cada capa y sus \textbf{455,297 parámetros entrenables} (1.74\,MB en FP32; 1.795\,MB serializados con vocabulario).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.45cm and 0.24cm,
+    font=\scriptsize,
+    box/.style={draw=black, rounded corners=2pt, align=center, minimum height=0.76cm, inner sep=2.8pt, line width=0.6pt},
+    proc/.style={box, fill=gray!12},
+    learn/.style={box, fill=gray!26, line width=0.8pt},
+    reg/.style={box, fill=white, dashed},
+    outb/.style={box, fill=gray!6},
+    arr/.style={-{Stealth[length=1.8mm, width=1.3mm]}, line width=0.6pt}
+]
+\node[outb, text width=1.42cm] (raw) {SMS crudo\\texto libre};
+\node[proc, right=of raw, text width=2.15cm] (tok) {Tokenizador SMS\\{\tiny \texttt{<URL>}\,\texttt{<PHONE>}\,\texttt{<NUM>}}};
+\node[proc, right=of tok, text width=1.92cm] (voc) {Vocab. (\textit{train})\\{\tiny $|V|=2{,}973,\;L\le 80$}};
+\node[learn, right=of voc, text width=1.85cm] (emb) {Embedding\\{\tiny $(B,80,128)$}};
+\node[reg, right=of emb, text width=1.35cm] (d1) {Dropout\\{\tiny $p=0.3$}};
+
+\node[learn, below=0.48cm of d1, text width=2.05cm] (gru) {BiGRU (1 capa)\\{\tiny $H=64\times 2=128$}};
+\node[proc, left=of gru, text width=2.10cm] (pool) {Masked Mean+Max\\{\tiny Pooling $(B,256)$}};
+\node[reg, left=of pool, text width=1.35cm] (d2) {Dropout\\{\tiny $p=0.3$}};
+\node[learn, left=of d2, text width=1.45cm] (lin) {Linear\\{\tiny $256\to 1$}};
+\node[outb, left=of lin, text width=2.15cm] (dec) {Logit $z$\\{\tiny Train: BCE ($w_{\text{pos}}$)}\\{\tiny Test: $\sigma(z)\ge\tau^*$}};
+
+\draw[arr] (raw) -- (tok);
+\draw[arr] (tok) -- (voc);
+\draw[arr] (voc) -- (emb);
+\draw[arr] (emb) -- (d1);
+\draw[arr] (d1) -- (gru);
+\draw[arr] (gru) -- (pool);
+\draw[arr] (pool) -- (d2);
+\draw[arr] (d2) -- (lin);
+\draw[arr] (lin) -- (dec);
+\end{tikzpicture}
+\Description{Diagrama de bloques en escala de grises del sistema BiGRU: el texto SMS pasa por tokenización determinista de entidades y vocabulario de entrenamiento hacia Embedding (128 dimensiones), Dropout (0.3), BiGRU de una capa (64 unidades por dirección), Masked Mean y Max Pooling (256 dimensiones), Dropout (0.3) y capa lineal de salida de logit binario para BCEWithLogitsLoss o umbral calibrado.}
+\caption{Diagrama de bloques del sistema propuesto (legible en escala de grises). Los módulos sombreados oscuros poseen parámetros entrenables; los bloques discontinuos aplican regularización solo durante entrenamiento.}
+\label{fig:arquitectura}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Capas, dimensiones tensoriales y parámetros de \texttt{SMSGRUClassifier} (lote $B$, longitud de referencia $L=80$, vocabulario $|V|=2{,}973$).}
+\label{tab:arquitectura}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+\textbf{Capa} & \textbf{Módulo PyTorch} & \textbf{Entrada} & \textbf{Salida} & \textbf{Parámetros} \\
+\midrule
+\texttt{embedding} & \texttt{Embedding(2973, 128, pad=0)} & $(B, 80)$ & $(B, 80, 128)$ & 380,544 \\
+\texttt{emb\_dropout} & \texttt{Dropout(p=0.3)} & $(B, 80, 128)$ & $(B, 80, 128)$ & 0 \\
+\texttt{gru} & \texttt{GRU(128, 64, layers=1, bi=True)} & $(B, 80, 128)$ & $(B, 80, 128)$ & 74,496 \\
+\texttt{pooling} & \texttt{MaskedMeanMaxPool} & $(B, 80, 128)$ & $(B, 256)$ & 0 \\
+\texttt{head\_dropout} & \texttt{Dropout(p=0.3)} & $(B, 256)$ & $(B, 256)$ & 0 \\
+\texttt{classifier} & \texttt{Linear(256, 1)} & $(B, 256)$ & $(B,)$ & 257 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Total de parámetros entrenables} (0 no entrenables; 1.74\,MB en FP32)} & \textbf{455,297} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Se eligió una \emph{BiGRU} de una capa ($H=64$ por dirección) sobre LSTM o Transformer porque la GRU~\cite{cho2014} utiliza dos compuertas en vez de tres ($\sim 25\%$ menos parámetros recurrentes), reduciendo el riesgo de sobreajuste con $N_{\text{train}}=3{,}611$. La lectura bidireccional captura indicios tanto al inicio (ganchos promocionales) como al cierre (teléfonos o enlaces), mientras que \texttt{pack\_padded\_sequence} impide que los tokens \texttt{<PAD>} contaminen la memoria recurrente. Asimismo, \texttt{MaskedMeanMaxPool} concatena el promedio y el máximo enmascarados sobre tokens válidos ($\mathbb{R}^{256}$), integrando el contexto global del SMS con las activaciones más salientes de señales spam.
+
+\subsection{Pérdida, optimizador, regularización y línea base}
+La capa lineal de salida entrega un logit crudo $z_i \in \mathbb{R}$ directamente a la función de pérdida \texttt{BCEWithLogitsLoss} (sin sigmoide previa, garantizando estabilidad numérica) con peso positivo $w_{\text{pos}} = N_{\text{ham}}/N_{\text{spam}} = 3{,}162/449 \approx 7.0423$ para compensar el desbalance:
+\begin{equation}
+\mathcal{L}(\theta) = -\frac{1}{N} \sum_{i=1}^{N} \left[ w_{\text{pos}}\, y_i \log \sigma(z_i) + (1 - y_i) \log\big(1 - \sigma(z_i)\big) \right],
+\label{eq:loss}
+\end{equation}
+con $\sigma(z_i) = (1 + e^{-z_i})^{-1}$. Optimizamos con \textbf{AdamW}~\cite{loshchilov2019} ---variante de Adam con decaimiento de pesos desacoplado--- usando $\eta = 2\times 10^{-3}$, \texttt{weight\_decay} $= 10^{-4}$, recorte de gradiente (\texttt{max\_norm=1.0}), planificador \texttt{ReduceLROnPlateau} (factor $0.5$, paciencia 2 sobre PR-AUC en validación) y parada temprana (paciencia 5, máximo 20 épocas). Aplicamos \textbf{Dropout}~\cite{srivastava2014} ($p=0.3$) tras los \textit{embeddings} y antes del clasificador lineal, desactivándolo en evaluación con \texttt{model.eval()} y \texttt{torch.no\_grad()}. Como $w_{\text{pos}}$ desplaza hacia arriba las probabilidades predichas, el umbral $\tau^* \in [0.10, 0.90]$ (paso $0.01$) se calibra \emph{únicamente en validación} maximizando F1 macro (desempate por F1 spam y cercanía a $0.5$).
+
+\subsubsection{Línea base (TF-IDF + Regresión Logística).}
+Construimos una canalización (\texttt{Pipeline}) de \texttt{scikit-learn} integrada por \texttt{TfidfVectorizer} (en minúsculas, normalización Unicode y frecuencia sublineal) y regresión logística (\texttt{liblinear}, 1,000 iteraciones máximas, semilla \texttt{42}), ajustada solo sobre entrenamiento. Una búsqueda en malla de 32 candidatos en validación (\texttt{ngram\_range} $\in \{(1,1),(1,2)\}$, \texttt{min\_df} $\in \{1,2\}$, $C \in \{0.1, 1.0, 5.0, 10.0\}$ y peso de clase balanceado o uniforme) eligió por mayor PR-AUC en validación bigramas \texttt{(1,2)}, \texttt{min\_df=1}, $C=10.0$ y pesos balanceados, produciendo 38,324 rasgos y 38,325 parámetros entrenables.
+
+% =========================================================================
+% 4. DATOS Y CONFIGURACIÓN EXPERIMENTAL
+% =========================================================================
+\section{Datos y configuración experimental}
+
+\subsubsection{Fuente, licencia, tamaño y partición sin fuga.}
+Usamos \textbf{UCI SMS Spam Collection}~\cite{almeida2011,almeida2011dataset} (DOI: \texttt{10.24432/C5CC84}), bajo licencia \textbf{CC BY 4.0}. De los \textbf{5,574} SMS originales en inglés se verificaron 0 vacíos y 0 conflictos de etiqueta, y se removieron \textbf{415 duplicados} (normalizando espacios y minúsculas únicamente para la clave de deduplicación), dejando \textbf{5,159 mensajes únicos}: 4,517 \textit{ham} (87.56\%) y 642 \textit{spam} (12.44\%). Antes de cualquier ajuste estadístico, se aplicó una partición estratificada fija \textbf{70/15/15} (semilla \texttt{42}, Tabla~\ref{tab:particiones}). Para eliminar toda fuga de datos~\cite{kapoor2023}: (i) aserciones automáticas confirmaron traslape cero entre las tres particiones; (ii) el vocabulario de la BiGRU (\texttt{min\_freq=2}) se construyó solo con los 3,611 mensajes de entrenamiento ($|V|=2{,}973$; tasas OOV de 5.91\% en entrenamiento, 9.32\% en validación y 9.53\% en prueba); (iii) TF-IDF se ajustó exclusivamente dentro del \texttt{Pipeline} sobre entrenamiento; y (iv) el conjunto de prueba ($n=774$) se evaluó una sola vez al final.
+
+\begin{table}[t]
+\centering
+\caption{Particiones estratificadas fijas tras eliminar 415 duplicados de los 5,574 mensajes originales (traslape verificado igual a cero entre particiones).}
+\label{tab:particiones}
+\scriptsize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Partición} & \textbf{Total ($n$)} & \textbf{Ham (0)} & \textbf{Spam (1)} & \textbf{Spam (\%)} \\
+\midrule
+Entrenamiento (70\%) & 3,611 & 3,162 & 449 & 12.43\% \\
+Validación (15\%)    &   774 &   677 &  97 & 12.53\% \\
+Prueba (15\%)        &   774 &   678 &  96 & 12.40\% \\
+\midrule
+\textbf{Total único} & \textbf{5,159} & \textbf{4,517} & \textbf{642} & \textbf{12.44\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Métricas, hiperparámetros, semillas y hardware.}
+Con 87.56\% de clase mayoritaria, la exactitud y el AUROC resultan optimistas al diluir los falsos positivos entre cientos de verdaderos negativos~\cite{saito2015}. Por ello elegimos \textbf{PR-AUC} como métrica principal (evalúa precisión--recuperación sobre \textit{spam} en todos los umbrales) y \textbf{F1 macro} como métrica secundaria (pondera por igual \textit{ham} y \textit{spam}), acompañadas de precisión, recall de spam y AUROC.
+
+Una prueba de sanidad verificó que la BiGRU sobreajusta un lote balanceado ($n=32$, 80 pasos, \texttt{dropout=0.0}: pérdida $0.6924 \to 1.4\times 10^{-5}$, PR-AUC $=1.0$). Luego, 6 ensayos en validación (semilla \texttt{42}, 289.02\,s) variando \texttt{embedding\_dim} $\in \{64,128\}$, \texttt{hidden\_dim} $\in \{64,96\}$, \texttt{dropout} $\in \{0.3,0.4,0.5\}$ y $\eta \in \{10^{-3},1.5\times 10^{-3},2\times 10^{-3}\}$ seleccionaron \texttt{embedding\_dim=128}, \texttt{hidden\_dim=64}, \texttt{dropout=0.3}, $\eta=2\times 10^{-3}$, \texttt{batch\_size=64} y \texttt{weight\_decay=1e-4} (PR-AUC val $=0.9771$). La propuesta y la ablación controlada (\texttt{dropout=0.0}) se ejecutaron con tres semillas fijas (\textbf{\texttt{42}, \texttt{123}, \texttt{2026}}), reportando media $\pm$ DE muestral ($\text{ddof}=1$). Todo corrió en CPU Intel64 de 8 hilos (Windows 11, sin GPU, Python 3.14.6, PyTorch 2.15.0+cpu): la línea base tardó \textbf{0.11\,s} (3.05\,s búsqueda), la BiGRU propuesta \textbf{$47.86 \pm 17.28$\,s}/corrida (143.59\,s totales) y la ablación \textbf{$32.29 \pm 4.12$\,s}/corrida (96.88\,s totales).
+
+% =========================================================================
+% 5. RESULTADOS Y DISCUSIÓN
+% =========================================================================
+\section{Resultados y discusión}
+
+\subsection{Comparación principal y estudio de ablación}
+La Tabla~\ref{tab:comparacion} y la Fig.~\ref{fig:comparacion} presentan los resultados de la evaluación única en prueba ($n=774$). La \textbf{BiGRU propuesta supera a la línea base} en PR-AUC ($0.9913 \pm 0.0034$ vs.\ $0.9847$, $\Delta = +0.0067$, equivalente a $1.98\,\text{DE}$) y en F1 macro ($0.9792 \pm 0.0059$ vs.\ $0.9729$, $\Delta = +0.0063$, $>1\,\text{DE}$). Todas las corridas individuales de la BiGRU en prueba (semillas \texttt{42}, \texttt{123} y \texttt{2026}: PR-AUC de $0.9878$, $0.9916$ y $0.9946$) superaron a TF-IDF + Regresión Logística. La ganancia se concentra en el \emph{recall de spam} ($0.9618 \pm 0.0060$ vs.\ $0.9375$, $+2.43$ puntos porcentuales), conservando una precisión comparable ($0.9653 \pm 0.0155$ vs.\ $0.9677$). En rigor, cabe notar que en validación la línea base logró un PR-AUC ligeramente mayor ($0.9834$ vs.\ $0.9731 \pm 0.0036$), lo que confirma la solidez de TF-IDF en datos limitados aunque la BiGRU generalizó mejor en prueba.
+
+\begin{table}[t]
+\centering
+\caption{Comparación principal en el conjunto de prueba ($n=774$). Modelos BiGRU como media $\pm$ DE ($\text{ddof}=1$, semillas \texttt{42}, \texttt{123}, \texttt{2026}); línea base determinista; tiempo de entrenamiento en segundos. En negrita el mejor valor.}
+\label{tab:comparacion}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Modelo} & \textbf{Parám.} & \textbf{T (s)} & \textbf{PR-AUC} & \textbf{F1 macro} & \textbf{Precisión} & \textbf{Recall} & \textbf{AUROC} \\
+\midrule
+TF-IDF+RL & 38,325 & 0.11 & 0.9847 & 0.9729 & 0.9677 & 0.9375 & 0.9967 \\
+BiGRU ($p{=}0.3$) & 455,297 & 47.9$\pm$17.3 & \textbf{0.9913$\pm$0.0034} & \textbf{0.9792$\pm$0.0059} & 0.9653$\pm$0.0155 & \textbf{0.9618$\pm$0.0060} & \textbf{0.9979$\pm$0.0009} \\
+BiGRU ($p{=}0.0$) & 455,297 & 32.3$\pm$4.1 & 0.9851$\pm$0.0016 & 0.9755$\pm$0.0033 & \textbf{0.9891$\pm$0.0108} & 0.9271$\pm$0.0180 & 0.9952$\pm$0.0013 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{../results/figures/model_comparison.pdf}
+\Description{Gráfica de barras agrupadas en escala de grises con barras de error comparando en prueba (n=774) la línea base TF-IDF más Regresión Logística, la GRU propuesta con Dropout y la ablación sin Dropout en PR-AUC (0.985, 0.991, 0.985), F1 macro (0.973, 0.979, 0.976), Precisión spam (0.968, 0.965, 0.989), Recall spam (0.938, 0.962, 0.927) y AUROC (0.997, 0.998, 0.995).}
+\caption{Comparación de desempeño en prueba ($n=774$) entre línea base, BiGRU propuesta ($p=0.3$) y ablación sin \textit{Dropout} ($p=0.0$). Las barras de error indican $\pm 1\,\text{DE}$ (tres semillas).}
+\label{fig:comparacion}
+\end{figure}
+
+La \textbf{ablación sin \textit{Dropout}} ($p=0.0$) demuestra el valor de la regularización: como refleja la Fig.~\ref{fig:curvas}, sin \textit{Dropout} la pérdida de validación diverge aceleradamente desde la época 4 (brecha promedio \textit{train--val} sube de $0.2405$ a $0.2529$) y la parada temprana ocurre antes (mejor época 3--4 vs.\ 3--13). En prueba, retirar \textit{Dropout} reduce PR-AUC en $-0.0063$ ($0.9851 \pm 0.0016$), F1 macro en $-0.0036$ ($0.9755 \pm 0.0033$) y recall en $-0.0347$ ($0.9271 \pm 0.0180$), duplicando falsos negativos a cambio de elevar la precisión a $0.9891 \pm 0.0108$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{../results/figures/learning_curves.pdf}
+\Description{Dos gráficas en escala de grises mostrando media y desviación estándar en tres semillas durante ocho épocas comunes: (a) evolución de la pérdida BCEWithLogitsLoss donde la ablación sin Dropout diverge más rápido en validación que la GRU propuesta; (b) evolución de PR-AUC donde la GRU propuesta alcanza y sostiene valores superiores en validación.}
+\caption{Curvas de aprendizaje promedio ($\pm 1\,\text{DE}$, tres semillas): (a) pérdida \texttt{BCEWithLogitsLoss} y (b) PR-AUC. Sin \textit{Dropout}, el sobreajuste crece desde la época 4 y degrada el PR-AUC de validación.}
+\label{fig:curvas}
+\end{figure}
+
+\subsection{Análisis de errores}
+Auditar el mejor \textit{checkpoint} seleccionado exclusivamente por validación (semilla \texttt{42}, época 7, umbral $\tau^*=0.88$) revela en la matriz de confusión (Fig.~\ref{fig:confusion}) 673 verdaderos negativos (99.3\% de \textit{ham}), 92 verdaderos positivos (95.8\% de \textit{spam}) y apenas \textbf{9 errores} en 774 SMS (tasa de error de 1.16\%): \textbf{5 falsos positivos} y \textbf{4 falsos negativos}. Globalmente, los mensajes erróneos casi duplican la longitud media de los aciertos ($31.78$ vs.\ $16.00$ tokens) y tienen mayor proporción OOV ($11.03\%$ vs.\ $9.52\%$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{../results/figures/confusion_matrix_test.pdf}
+\Description{Matriz de confusión en escala de grises del mejor modelo BiGRU (semilla 42, umbral 0.88) sobre 774 mensajes de prueba: 673 verdaderos negativos (99.3 por ciento de ham), 5 falsos positivos (0.7 por ciento de ham), 4 falsos negativos (4.2 por ciento de spam) y 92 verdaderos positivos (95.8 por ciento de spam).}
+\caption{Matriz de confusión en prueba ($n=774$) del mejor \textit{checkpoint} de la BiGRU seleccionado en validación (semilla \texttt{42}, $\tau^*=0.88$; PR-AUC $=0.9878$, F1 macro $=0.9734$).}
+\label{fig:confusion}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Auditoría completa de los 9 errores en prueba del mejor modelo BiGRU (semilla \texttt{42}, $\tau^*=0.88$), con probabilidad predicha, tasa OOV y causa probable.}
+\label{tab:errores}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}lcccL{3.6cm}Y@{}}
+\toprule
+\textbf{Tipo} & \textbf{Índ.} & $\hat{p}$ & \textbf{OOV} & \textbf{Extracto del SMS} & \textbf{Causa probable} \\
+\midrule
+FP & 755 & 0.998 & 27.8\% & ``CERI U REBEL! SWEET DREAMZ...'' & Alto OOV (5/18) y puntuación enfática. \\
+FP & 555 & 0.993 & 23.8\% & ``...only managed 5 minutes...'' & Marcador \texttt{<NUM>} + alto OOV (5/21). \\
+FP & 431 & 0.973 & 6.0\% & ``Rose for red... Send tis to all...'' & Cadena viral (67 tokens) con \texttt{<NUM>}. \\
+FP & 659 & 0.949 & 20.0\% & ``...Doctor in India: 1) Do not...'' & Alerta reenviada numerada, 20\% OOV. \\
+FP & 377 & 0.907 & 5.9\% & ``...drop me a text when free...'' & Frontera ($\hat{p}\approx\tau^*$), léxico ``text/free/ring''. \\
+\midrule
+FN & 213 & 0.003 & 0.0\% & ``Xmas \& New Years Eve tickets...'' & Spam conversacional sin URL/tel./monto. \\
+FN & 673 & 0.326 & 6.1\% & ``Guess who am I?... ASJESUS.COM'' & Tono personal atípico pese a \texttt{<URL>}. \\
+FN & 450 & 0.686 & 3.1\% & ``...Calls\pounds 1/minmoremobs...'' & Palabras concatenadas + $\tau^*=0.88$. \\
+FN & 477 & 0.725 & 6.7\% & ``Cashbin.co.uk... cash give away!!'' & Dominio inédito bajo $\tau^*=0.88$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Como muestra la Tabla~\ref{tab:errores}, los cinco \textbf{falsos positivos} provienen de: (i) mensajes legítimos con estructura de cadena viral o lista numerada con \texttt{<NUM>} (índices 431 y 659); (ii) alto OOV en jerga informal (27.8\% en el índice 755 con \textit{dreamz}/\textit{blokes} y 23.8\% en el 555), donde la red depende de exclamaciones y números; y (iii) un caso fronterizo (índice 377, $\hat{p}=0.9070$) que emplea \textit{text}, \textit{free} y \textit{ring} en contexto legítimo. En los cuatro \textbf{falsos negativos}, el índice 213 ($\hat{p}=0.0027$) es un anuncio de boletos en tono conversacional sin URL, teléfono ni precio, casi indistinguible de \textit{ham} sin datos del remitente; los índices 673, 450 y 477 son patrones poco representados entre los 449 spam de entrenamiento, incluyendo concatenación sin espacios (\textit{minmoremobsEMSPOBox...}) y un dominio desconocido. Nótese que los índices 450 y 477 recibieron $\hat{p}>0.68$, pero quedaron bajo el umbral $\tau^*=0.88$ optimizado para F1 macro.
+
+\subsection{Limitaciones, amenazas a la validez e implicaciones éticas}
+Las principales \textbf{limitaciones y amenazas a la validez} son: (i) \emph{deriva temporal e idiomática (validez externa)}, pues el corpus de 2011 solo contiene inglés y no cubre \textit{smishing} actual multilingüe ni enlaces acortados modernos; (ii) \emph{cobertura léxica finita}, al entrenar \textit{embeddings} desde cero sobre 449 spam ($|V|=2{,}973$, 9.53\% OOV en prueba); (iii) \emph{ausencia de marcas de tiempo o remitente}, que impidió particiones temporales o por emisor (mitigada con deduplicación estricta); y (iv) \emph{asimetría en corridas}, ya que \texttt{liblinear} es determinista (1 corrida) frente a 3 semillas en la BiGRU.
+
+En el plano \textbf{ético}, los datos se utilizaron respetando la licencia CC BY 4.0. En operación real existe una severa \textbf{asimetría de costos}: un \emph{falso positivo} puede bloquear un código bancario 2FA, una cita médica o un aviso urgente, dañando la confianza del usuario; un \emph{falso negativo} deja pasar fraude o \textit{smishing} con posible pérdida económica. Además, la mayor incidencia de FP en SMS con alto OOV sugiere un riesgo de sesgo contra usuarios con jerga dialectal o abreviaturas no estándar. Por ello, recomendamos desplegar el filtro con \emph{cuarentena revisable} (nunca borrado automático) y un umbral $\tau$ configurable según la tolerancia al riesgo del usuario.
+
+% =========================================================================
+% 6. CONCLUSIONES Y TRABAJO FUTURO
+% =========================================================================
+\section{Conclusiones y trabajo futuro}
+
+Los resultados \textbf{confirman la hipótesis} planteada: sobre UCI SMS Spam Collection deduplicado sin fuga de datos, la BiGRU regularizada con \textit{Dropout} ($p=0.3$) y pérdida \texttt{BCEWithLogitsLoss} ponderada superó a la línea base TF-IDF + Regresión Logística en el conjunto de prueba en PR-AUC ($0.9913 \pm 0.0034$ frente a $0.9847$, $+0.0067$ o $1.98\,\text{DE}$) y en F1 macro ($0.9792 \pm 0.0059$ frente a $0.9729$, $+0.0063$ o $>1\,\text{DE}$), incrementando la recuperación de spam en $+2.43$ puntos porcentuales ($0.9618$ vs.\ $0.9375$). No obstante, TF-IDF + Regresión Logística demostró ser una alternativa muy competitiva cuando prima la velocidad de entrenamiento ($0.11$\,s vs.\ $47.86$\,s en CPU).
+
+Como hallazgos centrales, la ablación comprobó que \textit{Dropout} contiene el sobreajuste y sostiene el recall ($+0.0347$ respecto de $p=0.0$), la calibración de $\tau^*$ en validación corrige el sesgo probabilístico de $w_{\text{pos}}$, y los nueve errores residuales se explican por longitud elevada, alto OOV, cadenas virales numéricas y palabras concatenadas. Como \textbf{trabajo futuro concreto} proponemos: (1) adoptar tokenización por subpalabras (BPE) o \textit{embeddings} de caracteres para abatir el OOV (9.53\%) y resistir concatenaciones; (2) evaluar en corpus multilingües actuales con partición temporal para medir deriva de \textit{smishing}; (3) aplicar calibración probabilística (\textit{temperature scaling}) acoplada a matrices de costo asimétricas; y (4) cuantizar el modelo a INT8 para inferencia de baja latencia en dispositivos móviles.
+
+\smallskip
+\noindent\textbf{Disponibilidad del código:} El código fuente, los scripts de reproducción y los resultados experimentales están disponibles en:\\
+\url{https://github.com/EdManu17/RNAP-Proyecto-Final-SMS-Spam}.
+
+% =========================================================================
+% CRÉDITOS Y BIBLIOGRAFÍA
+% =========================================================================
+\begin{credits}
+\subsubsection{\ackname} Proyecto desarrollado para la unidad de aprendizaje Redes Neuronales y Aprendizaje Profundo, impartida por el Dr. Ricardo Ramos Aguilar en la UPIIT--IPN.
+
+\subsubsection{\discintname}
+Los autores declaran no tener conflictos de intereses relevantes para el contenido de este artículo.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{referencias}
+
+\end{document}

@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "raw_total": 5574,
+  "empty_removed": 0,
+  "conflicting_label_rows_removed": 0,
+  "duplicates_removed": 415,
+  "unique_total": 5159,
+  "leakage_checks": {
+    "overlap_train_val": 0,
+    "overlap_train_test": 0,
+    "overlap_val_test": 0,
+    "passed": true
+  },
+  "splits": {
+    "train": {
+      "total": 3611,
+      "ham": 3162,
+      "spam": 449,
+      "spam_ratio": 0.124342
+    },
+    "val": {
+      "total": 774,
+      "ham": 677,
+      "spam": 97,
+      "spam_ratio": 0.125323
+    },
+    "test": {
+      "total": 774,
+      "ham": 678,
+      "spam": 96,
+      "spam_ratio": 0.124031
+    }
+  }
+}
