@@ -666,7 +666,8 @@ def inject_custom_css() -> None:
 
         /* Barra visual de probabilidad con marca de umbral */
         .prob-track-wrap {{
-            margin-top: 0.75rem;
+            margin-top: 34px;
+            padding-top: 4px;
             margin-bottom: 0.35rem;
         }}
         .prob-track {{
@@ -691,19 +692,26 @@ def inject_custom_css() -> None:
         }}
         .prob-marker-label {{
             position: absolute;
-            top: -22px;
+            top: -25px;
+            left: 50%;
             transform: translateX(-50%);
-            font-size: 0.72rem;
+            font-size: 0.73rem;
             font-weight: 700;
+            line-height: 1.15;
             color: #0F172A;
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 1px 6px;
             white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }}
         .prob-scale {{
             display: flex;
             justify-content: space-between;
             font-size: 0.75rem;
             color: #64748B;
-            margin-top: 0.25rem;
+            margin-top: 0.55rem;
         }}
 
         /* Mapa de calor leave-one-out */
@@ -878,12 +886,18 @@ def _render_probability_bar(prob_spam: float, threshold: float) -> str:
     pct = max(0.0, min(100.0, prob_spam * 100.0))
     tau_pct = max(0.0, min(100.0, threshold * 100.0))
     fill_color = COLOR_SPAM if prob_spam >= threshold else COLOR_HAM
+    if tau_pct >= 92.0:
+        label_shift = "left:auto;right:0;transform:none;"
+    elif tau_pct <= 8.0:
+        label_shift = "left:0;transform:none;"
+    else:
+        label_shift = "left:50%;transform:translateX(-50%);"
     return (
         f"<div class='prob-track-wrap'>"
         f"  <div class='prob-track'>"
         f"    <div class='prob-fill' style='width:{pct:.2f}%;background:{fill_color};'></div>"
         f"    <div class='prob-marker' style='left:{tau_pct:.2f}%;'>"
-        f"      <div class='prob-marker-label'>τ* = {threshold:.2f}</div>"
+        f"      <div class='prob-marker-label' style='{label_shift}'>τ* = {threshold:.2f}</div>"
         f"    </div>"
         f"  </div>"
         f"  <div class='prob-scale'><span>0.00 (HAM)</span><span>0.50</span><span>1.00 (SPAM)</span></div>"
@@ -1093,7 +1107,7 @@ def _render_tab_analyzer(
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;margin-bottom:0.85rem;">
                 <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid {COLOR_GUINDA};border-radius:10px;padding:0.8rem 1rem;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.45rem;">
                         <strong style="color:{COLOR_GUINDA};">BiGRU + Embeddings (PyTorch)</strong>
                         <span class="tag-mini {gru_tag_cls}">{gru_res['classification']}</span>
                     </div>
@@ -1103,7 +1117,7 @@ def _render_tab_analyzer(
                     </div>
                 </div>
                 <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid {COLOR_AZUL};border-radius:10px;padding:0.8rem 1rem;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.45rem;">
                         <strong style="color:{COLOR_AZUL};">Línea Base TF-IDF (1–2 gramas)</strong>
                         <span class="tag-mini {base_tag_cls}">{base_res['classification']}</span>
                     </div>
@@ -1479,6 +1493,7 @@ def _render_tab_simulator(
         unsafe_allow_html=True,
     )
 
+    st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
     st.caption(
         f"Métricas en vivo con τ = {tau:.2f}: "
         f"**Exactitud = {sim['accuracy']*100:.1f}%** · "

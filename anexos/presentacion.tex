@@ -1,3 +1,4 @@
+% !TEX program = pdflatex
 \RequirePackage{fix-cm}
 \PassOptionsToPackage{table}{xcolor}
 \documentclass[aspectratio=169,10pt]{beamer}
@@ -84,15 +85,11 @@
 \setbeamersize{text margin left=0.60cm, text margin right=0.60cm}
 
 % -------------------------------------------------------------------------
-% Metadatos dinámicos por diapositiva (Expositor, Tiempo y Criterio)
+% Metadatos dinámicos por diapositiva (Expositor)
 % -------------------------------------------------------------------------
 \newcommand{\currentspeaker}{Eduardo M. Padilla Niño}
-\newcommand{\currenttime}{00:00--00:25}
-\newcommand{\currentcrit}{E1 / E7}
 \newcommand{\setslide}[3]{%
   \gdef\currentspeaker{#1}%
-  \gdef\currenttime{#2}%
-  \gdef\currentcrit{#3}%
 }
 
 % -------------------------------------------------------------------------
@@ -124,18 +121,6 @@
         inner xsep=0.55cm
       ] at ([yshift=-0.81cm]current page.north west) {\insertframesubtitle};
     \fi
-    % Insignia discreta del criterio de evaluación en el extremo derecho
-    \node[
-      anchor=east,
-      fill=white!16!AzulUPIIT,
-      draw=white!65,
-      line width=0.6pt,
-      rounded corners=3pt,
-      inner xsep=5pt,
-      inner ysep=2.2pt,
-      font=\scriptsize\bfseries,
-      text=white
-    ] at ([xshift=-0.45cm, yshift=-0.55cm]current page.north east) {\currentcrit};
   \end{tikzpicture}%
   \vspace*{0.70cm}%
 }
@@ -155,7 +140,7 @@
       \fontsize{6.4}{7.2}\selectfont\bfseries IPN -- UPIIT \textbar\ SMS Spam (BiGRU)
     \end{beamercolorbox}%
     \begin{beamercolorbox}[wd=0.54\paperwidth,ht=2.3ex,dp=0.9ex,center]{foot2}%
-      \fontsize{6.4}{7.2}\selectfont \textbf{\currentspeaker} \ \textbar\ \ \currenttime\ \ [\currentcrit]
+      \fontsize{6.4}{7.2}\selectfont \textbf{\currentspeaker}
     \end{beamercolorbox}%
     \begin{beamercolorbox}[wd=0.13\paperwidth,ht=2.3ex,dp=0.9ex,right,rightskip=0.32cm]{foot3}%
       \fontsize{6.4}{7.2}\selectfont\bfseries \insertframenumber\,/\,\inserttotalframenumber
@@ -266,7 +251,7 @@
 % =========================================================================
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 1 — PORTADA INSTITUCIONAL Y OBJETIVO (00:00 – 00:25 | Eduardo)
+% DIAPOSITIVA 1 — PORTADA INSTITUCIONAL
 % -------------------------------------------------------------------------
 \setslide{Eduardo M. Padilla Niño}{00:00--00:25}{E1 / E7}
 \begin{frame}[plain]
@@ -296,126 +281,99 @@
     \draw[AzulUPIIT, line width=1.4pt] ($(current page.south east)+(-0.20cm,0.70cm)$) -- ($(current page.south east)+(-2.00cm,0.70cm)$);
     \draw[AzulUPIIT, line width=1.4pt] ($(current page.south east)+(-0.70cm,0.20cm)$) -- ($(current page.south east)+(-0.70cm,1.50cm)$);
 
-    % 2. LOGOS INSTITUCIONALES INDEPENDIENTES (centrados junto al título)
-    \node[anchor=center] at ($(current page.west)+(1.75cm, 0.55cm)$) {
+    % 2. LOGOS INSTITUCIONALES INDEPENDIENTES (centrados a la altura del título)
+    \node[anchor=center] at ($(current page.west)+(1.75cm, 0.45cm)$) {
       \includegraphics[height=2.25cm, keepaspectratio]{logo.jpg}
     };
-    \node[anchor=center] at ($(current page.east)+(-1.85cm, 0.55cm)$) {
+    \node[anchor=center] at ($(current page.east)+(-1.85cm, 0.45cm)$) {
       \includegraphics[width=2.45cm, keepaspectratio]{UPIIT.jpg}
     };
-
-    % Pie discreto en portada, centrado en el hueco libre entre las esquinas inferiores
-    \node[anchor=south, text=grisTexto, font=\fontsize{5.8}{6.8}\selectfont] at ($(current page.south)+(0cm, 0.14cm)$) {
-      Inicio: E. M. Padilla (00:00--00:25) \ \textbar\ \ UCI SMS Spam (CC BY 4.0) \ \textbar\ \ \textbf{1 / 11}
-    };
   \end{tikzpicture}%
-  % 3. CONTENIDO TEXTUAL CENTRAL (dimensionado para cero traslape y balance vertical)
+  % 3. CONTENIDO TEXTUAL CENTRAL (distribuido uniformemente)
   {\centering
-    \vspace*{0.18cm}%
-    {\large \textcolor{guindaIPN}{\textbf{Instituto Politécnico Nacional}}}\\[0.05cm]
-    {\small \textcolor{AzulUPIIT}{\textbf{Unidad Profesional Interdisciplinaria de Ingeniería Campus Tlaxcala}}}\\[0.06cm]
-    {\fontsize{6.6}{7.8}\selectfont \textbf{Ingeniería en Inteligencia Artificial (VI sem.) --- Redes Neuronales y Aprendizaje Profundo \textbar\ Proyecto Final}}\\[0.28cm]
+    \vspace*{0.30cm}%
+    {\large \textcolor{guindaIPN}{\textbf{Instituto Politécnico Nacional}}}\\[0.08cm]
+    {\normalsize \textcolor{AzulUPIIT}{\textbf{Unidad Profesional Interdisciplinaria de Ingeniería Campus Tlaxcala}}}\\[0.10cm]
+    {\scriptsize \textbf{Ingeniería en Inteligencia Artificial (VI sem.) --- Redes Neuronales y Aprendizaje Profundo \textbar\ Proyecto Final}}\\[0.55cm]
 
     \begin{minipage}{0.61\textwidth}
       \centering
-      {\large\bfseries Detección de SMS no deseados mediante una red neuronal recurrente bidireccional GRU con \textit{embeddings}}\\[0.10cm]
-      {\scriptsize\color{grisTexto} Protocolo experimental reproducible sin fuga de datos frente a TF-IDF + Regresión Logística y ablación controlada}
-    \end{minipage}\\[0.22cm]
+      {\Large\bfseries Detección de SMS no deseados mediante una red neuronal recurrente bidireccional GRU con \textit{embeddings}}
+    \end{minipage}\\[0.65cm]
 
-    % Cifra gancho destacada con estilo pastel institucional
-    \begin{tikzpicture}
-      \node[
-        rectangle,
-        rounded corners=5pt,
-        draw=guindaIPN!65,
-        fill=GuindaPastel!75,
-        line width=0.95pt,
-        text width=0.68\textwidth,
-        inner xsep=7pt,
-        inner ysep=4.5pt,
-        align=center
-      ]{%
-        {\scriptsize\bfseries\color{guindaIPN} Resultado principal en prueba ($n = 774$, 3 semillas):}\\[0.04cm]
-        {\footnotesize\bfseries\color{black} PR-AUC $= 0.9913 \pm 0.0034$ \quad\textbar\quad F1 macro $= 0.9792 \pm 0.0059$}\\[0.06cm]
-        \pill[AzulUPIIT]{455,297 parám. (1.80 MB)} \hspace{0.18cm} \pill[Guinda]{CPU: $< 1$ min \textbar\ Cero fuga}
-      };
-    \end{tikzpicture}\\[0.24cm]
-
-    % Equipo, docente y cronograma (4 líneas simétricas por columna, sin traslape)
-    \begin{minipage}{0.86\textwidth}
+    % Equipo y docente
+    \begin{minipage}{0.78\textwidth}
       \begin{columns}[T, onlytextwidth]
         \column{0.56\textwidth}
-          {\scriptsize\bfseries\color{guindaIPN} EQUIPO DE INVESTIGACIÓN}\\[0.04cm]
-          {\scriptsize\textbf{Eduardo Manuel Padilla Niño}} {\scriptsize\color{grisTexto}(00:00--04:00)}\\
-          {\scriptsize\textbf{Eliphelet Natanael Olvera Rodriguez}} {\scriptsize\color{grisTexto}(04:00--08:00)}\\
-          {\scriptsize\textbf{Dante Molina López}} {\scriptsize\color{grisTexto}(08:00--12:00)}
+          {\footnotesize\bfseries\color{guindaIPN} EQUIPO}\\[0.12cm]
+          {\small\textbf{Eduardo Manuel Padilla Niño}}\\[0.06cm]
+          {\small\textbf{Eliphelet Natanael Olvera Rodriguez}}\\[0.06cm]
+          {\small\textbf{Dante Molina López}}
         \column{0.44\textwidth}
-          {\scriptsize\bfseries\color{AzulUPIIT} DOCENTE Y FORMATO}\\[0.04cm]
-          {\scriptsize\textbf{Dr. Ricardo Ramos Aguilar} \textbar\ 8 dic 2026}\\
-          {\scriptsize\color{grisTexto} Exposición: 12:00 min (4:00 min c/u)}\\
-          {\scriptsize\color{grisTexto} Demo: 1:00 min + 5:00 min preguntas}
+          {\footnotesize\bfseries\color{AzulUPIIT} DOCENTE}\\[0.12cm]
+          {\small\textbf{Dr. Ricardo Ramos Aguilar}}
       \end{columns}
-    \end{minipage}\\[0.22cm]
+    \end{minipage}\\[0.65cm]
 
-    {\footnotesize \textcolor{guindaIPN}{\textit{``La Técnica al Servicio de la Patria''}}}\par
+    {\small \textcolor{guindaIPN}{\textit{``La Técnica al Servicio de la Patria''}}}\par
   }
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 2 — PROBLEMA, USUARIOS, HIPÓTESIS Y RN (00:25 – 02:00 | E1)
+% DIAPOSITIVA 2 — PROBLEMA, USUARIOS, HIPÓTESIS Y JUSTIFICACIÓN
 % -------------------------------------------------------------------------
-\setslide{Eduardo M. Padilla Niño}{00:25--02:00}{E1 ($\le 2$ min)}
-\begin{frame}{Problema, usuarios, hipótesis y justificación neuronal}{Planteamiento formal del sistema de filtrado automático de SMS}
+\setslide{Eduardo M. Padilla Niño}{}{}
+\begin{frame}{Problema, usuarios, hipótesis y justificación}{Planteamiento del sistema de filtrado automático de mensajes SMS}
   \begin{columns}[T,onlytextwidth]
     \column{0.485\textwidth}
       \begin{block}{Contexto y usuarios beneficiados}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{3pt}
-          \item El SMS sigue siendo crítico para \textbf{códigos bancarios 2FA}, citas médicas y alertas $\to$ blanco frecuente de \textit{smishing}.
-          \item \textbf{Usuario final:} protección contra fraude sin perder avisos legítimos urgentes.
-          \item \textbf{Operador / plataforma móvil:} decisión automática entre \textit{bandeja principal} o \textit{cuarentena}.
+          \item Los SMS siguen siendo clave para \textbf{códigos bancarios de verificación}, citas médicas y alertas, lo que los vuelve blanco frecuente de estafas.
+          \item \textbf{Usuario final:} protección contra fraudes sin perder avisos legítimos urgentes.
+          \item \textbf{Operador o aplicación móvil:} separación automática entre \textit{bandeja principal} y \textit{cuarentena}.
         \end{itemize}
       \end{block}
 
       \vspace{0.08cm}
-      \begin{exampleblock}{Tarea formal (clasificación binaria)}
+      \begin{exampleblock}{Tarea del modelo (clasificación binaria)}
         \centering\footnotesize
         $\begin{aligned}
           x = (w_1, \dots, w_T) &\;\longrightarrow\; \hat{p} = P(y = 1 \mid x) \in [0,1] \\
-          &\;\longrightarrow\; \hat{y} \in \{0:\text{ham},\, 1:\text{spam}\}
+          &\;\longrightarrow\; \hat{y} \in \{0:\text{legítimo},\, 1:\text{no deseado}\}
         \end{aligned}$\\[0.12cm]
-        \raggedright{\scriptsize\color{grisTexto} Texto corto desbalanceado (12.44\% spam) con jerga, abreviaturas y entidades.}
+        \raggedright{\scriptsize\color{grisTexto} Mensajes cortos y desbalanceados (12.44\% no deseados) con jerga, abreviaturas y enlaces.}
       \end{exampleblock}
 
     \column{0.485\textwidth}
       \begin{alertblock}{Hipótesis verificable}
         \footnotesize
-        Sobre \textbf{UCI SMS Spam Collection deduplicado} (70/15/15 sin fuga), una \textbf{BiGRU} con \textit{embeddings} desde cero, \textit{Dropout} y pérdida ponderada supera a \textbf{TF-IDF + Regresión Logística} en \textbf{PR-AUC} y \textbf{F1 macro} por encima de la variabilidad entre semillas.
+        Sobre el conjunto \textbf{UCI SMS Spam Collection sin mensajes repetidos} (división 70/15/15 sin filtración de datos), una red recurrente \textbf{BiGRU} con representaciones vectoriales (\textit{embeddings}), apagado aleatorio (\textit{Dropout}) y pérdida ponderada supera a \textbf{TF-IDF + Regresión Logística} en \textbf{PR-AUC} y \textbf{F1 macro} por encima de la variación entre semillas.
       \end{alertblock}
 
       \vspace{0.08cm}
-      \begin{block}{¿Por qué redes neuronales?}
+      \begin{block}{¿Por qué usar redes neuronales?}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{3pt}
-          \item \textbf{Límite de bolsa de palabras (TF-IDF):} trata términos como frecuencias aisladas y pierde orden e intención en SMS cortos con jerga.
-          \item \textbf{Ventaja neuronal:} \textit{embeddings} densos + compuertas recurrentes bidireccionales aprenden representaciones y dependencias secuenciales no lineales.
+          \item \textbf{Límite del método tradicional (TF-IDF):} cuenta palabras sueltas y pierde el orden e intención en mensajes cortos con jerga.
+          \item \textbf{Ventaja neuronal:} aprende el significado contextual de las palabras y lee la secuencia completa en ambos sentidos.
         \end{itemize}
       \end{block}
   \end{columns}
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 3 — DATOS, DEDUPLICACIÓN Y CERO FUGA (02:00 – 03:10 | E2)
+% DIAPOSITIVA 3 — DATOS, LIMPIEZA Y PREVENCIÓN DE FILTRACIÓN
 % -------------------------------------------------------------------------
-\setslide{Eduardo M. Padilla Niño}{02:00--03:10}{E2}
-\begin{frame}{Datos, deduplicación estricta y protocolo cero fuga}{UCI SMS Spam Collection (licencia CC BY 4.0) y prevención de fuga metodológica}
+\setslide{Eduardo M. Padilla Niño}{}{}
+\begin{frame}{Datos, limpieza y prevención de filtración de información}{Conjunto UCI SMS Spam Collection (licencia CC BY 4.0) y protocolo de partición}
   % Embudo visual de limpieza en TikZ con paleta institucional
   \centering
   \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[node distance=0.34cm]
-    \node[bloqueProc=Azul, text width=2.95cm] (raw) {\textbf{5,574 SMS crudos}\\UCI (inglés, CC BY 4.0)};
-    \node[bloqueFase, right=of raw, text width=3.35cm] (dedup) {\textbf{$-$415 duplicados}\\\textbf{exactos}\\{\tiny 0 vacíos \textbar\ 0 conflictos}};
-    \node[bloqueProc=Guinda, right=of dedup, text width=3.30cm] (uniq) {\textbf{5,159 mensajes únicos}\\87.56\% ham \textbar\ 12.44\% spam};
+    \node[bloqueProc=Azul, text width=2.95cm] (raw) {\textbf{5,574 SMS originales}\\UCI (inglés, CC BY 4.0)};
+    \node[bloqueFase, right=of raw, text width=3.35cm] (dedup) {\textbf{$-$415 mensajes}\\\textbf{repetidos}\\{\tiny 0 vacíos \textbar\ 0 conflictos}};
+    \node[bloqueProc=Guinda, right=of dedup, text width=3.30cm] (uniq) {\textbf{5,159 mensajes únicos}\\87.56\% legítimos \textbar\ 12.44\% spam};
     \node[bloqueProc=Lavanda, right=of uniq, text width=3.15cm] (split) {\textbf{Partición fija}\\\textbf{70/15/15}\\{\tiny Estratificada (\texttt{SEED=42})}};
     \draw[lineaPrincipal] (raw) -- (dedup);
     \draw[lineaBifurcacion] (dedup) -- (uniq);
@@ -426,7 +384,7 @@
   \vspace{0.16cm}
   \begin{columns}[T,onlytextwidth]
     \column{0.515\textwidth}
-      {\scriptsize\bfseries\color{AzulUPIIT} PARTICIÓN ESTRATIFICADA (TRASLAPE = 0)}\\[0.06cm]
+      {\scriptsize\bfseries\color{AzulUPIIT} PARTICIÓN ESTRATIFICADA (SIN MENSAJES COMPARTIDOS)}\\[0.06cm]
       \resizebox{\linewidth}{!}{%
       \scriptsize
       \setlength{\tabcolsep}{3.0pt}
@@ -434,7 +392,7 @@
       \begin{tabular}{@{}lrrrr@{}}
         \toprule
         \rowcolor{AzulUPIIT}
-        \textcolor{white}{\textbf{Partición}} & \textcolor{white}{\textbf{Total}} & \textcolor{white}{\textbf{Ham (0)}} & \textcolor{white}{\textbf{Spam (1)}} & \textcolor{white}{\textbf{Spam \%}} \\
+        \textcolor{white}{\textbf{Conjunto}} & \textcolor{white}{\textbf{Total}} & \textcolor{white}{\textbf{Legítimo (0)}} & \textcolor{white}{\textbf{Spam (1)}} & \textcolor{white}{\textbf{Spam \%}} \\
         \midrule
         Entrenamiento (70\%) & 3,611 & 3,162 & 449 & 12.43\% \\
         Validación (15\%)    &   774 &   677 &  97 & 12.53\% \\
@@ -447,29 +405,29 @@
       }
 
       \vspace{0.14cm}
-      \begin{exampleblock}{Elección de métricas ante desbalance}
+      \begin{exampleblock}{Métricas adecuadas ante desbalance}
         \scriptsize
-        Con \textbf{87.56\% ham}, exactitud y AUROC resultan optimistas al diluir falsos positivos $\Rightarrow$ \textbf{PR-AUC} (primaria, evalúa spam en todos los umbrales) y \textbf{F1 macro} (secundaria, pondera ambas clases).
+        Como el \textbf{87.56\% son legítimos}, la exactitud simple engaña $\Rightarrow$ usamos \textbf{PR-AUC} (principal, mide precisión y cobertura del spam en todos los umbrales) y \textbf{F1 macro} (equilibra ambas clases).
       \end{exampleblock}
 
     \column{0.46\textwidth}
-      \begin{block}{Sello ``Cero Fuga'' (4 candados)}
+      \begin{block}{Reglas contra filtración de datos (4 candados)}
         \footnotesize
         \begin{enumerate}\setlength{\itemsep}{3pt}
-          \item \textbf{Deduplicación previa} en \texttt{preprocess.py} + aserciones automáticas de intersección \texttt{0} entre particiones.
-          \item \textbf{Vocabulario neuronal} (\texttt{min\_freq=2}, $|V|=2{,}973$) y $w_{\text{pos}} = 3{,}162/449 = 7.0423$ ajustados \emph{solo en train}.
-          \item \textbf{TF-IDF} encapsulado en \texttt{Pipeline} ajustado exclusivamente en \textit{train}.
-          \item \textbf{Prueba intacta ($n=774$):} tocada una sola vez al cierre experimental.
+          \item \textbf{Limpieza previa} en \texttt{preprocess.py} con verificación automática de cero mensajes compartidos entre conjuntos.
+          \item \textbf{Vocabulario} (\texttt{min\_freq=2}, $|V|=2{,}973$) y peso de clase $w_{\text{pos}} = 7.0423$ calculados \emph{solo con entrenamiento}.
+          \item \textbf{Vectorizador TF-IDF} ajustado exclusivamente con entrenamiento.
+          \item \textbf{Conjunto de prueba intacto ($n=774$):} usado una sola vez al final.
         \end{enumerate}
       \end{block}
   \end{columns}
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 4 — ARQUITECTURA BiGRU Y JUSTIFICACIÓN (03:10 – 04:00 | E3)
+% DIAPOSITIVA 4 — ARQUITECTURA BiGRU Y JUSTIFICACIÓN
 % -------------------------------------------------------------------------
-\setslide{Eduardo M. Padilla Niño}{03:10--04:00}{E3}
-\begin{frame}{Arquitectura propuesta: diagrama BiGRU y justificación}{\texttt{SMSGRUClassifier} (455,297 parámetros entrenables, 1.80 MB serializados)}
+\setslide{Eduardo M. Padilla Niño}{}{}
+\begin{frame}{Arquitectura propuesta: diagrama BiGRU y justificación}{Modelo \texttt{SMSGRUClassifier} (455,297 parámetros entrenables, 1.80 MB en disco)}
   % Diagrama TikZ de SMSGRUClassifier con estilos de la plantilla
   \centering
   \resizebox{\textwidth}{!}{%
@@ -477,17 +435,17 @@
     node distance=0.38cm and 0.30cm,
     font=\scriptsize
   ]
-    \node[bloqueFase, text width=1.85cm] (raw) {\textbf{SMS crudo}\\texto libre};
-    \node[bloqueProc=Azul, right=of raw, text width=2.75cm] (tok) {\textbf{Tokenizador SMS}\\{\tiny \texttt{<URL> <EMAIL> <MONEY>}}\\{\tiny \texttt{<PHONE> <NUM>}}};
-    \node[bloqueProc=Azul, right=of tok, text width=2.35cm] (voc) {\textbf{Vocab. (\textit{train})}\\{\tiny $|V|=2{,}973$}\\{\tiny $L_{\max}=80$}};
-    \node[bloqueProc=Guinda, right=of voc, text width=2.35cm] (emb) {\textbf{\color{guindaIPN}Embedding}\\{\tiny $(B,80,128)$}\\{\tiny 380,544 parám.}};
+    \node[bloqueFase, text width=1.85cm] (raw) {\textbf{SMS original}\\texto libre};
+    \node[bloqueProc=Azul, right=of raw, text width=2.75cm] (tok) {\textbf{Limpieza y tokens}\\{\tiny \texttt{<URL> <EMAIL> <MONEY>}}\\{\tiny \texttt{<PHONE> <NUM>}}};
+    \node[bloqueProc=Azul, right=of tok, text width=2.35cm] (voc) {\textbf{Vocabulario}\\{\tiny $|V|=2{,}973$ palabras}\\{\tiny máx. $80$ tokens}};
+    \node[bloqueProc=Guinda, right=of voc, text width=2.35cm] (emb) {\textbf{\color{guindaIPN}Embeddings}\\{\tiny $(B,80,128)$}\\{\tiny 380,544 parám.}};
     \node[bloqueReg, right=of emb, text width=1.70cm] (d1) {\textbf{\color{Lavanda}Dropout}\\{\tiny $p = 0.3$}};
 
     \node[bloqueProc=Guinda, below=0.38cm of d1, text width=2.45cm] (gru) {\textbf{\color{guindaIPN}BiGRU (1 capa)}\\{\tiny $H=64\times 2=128$}\\{\tiny 74,496 parám.}};
-    \node[bloqueProc=Azul, left=of gru, text width=2.65cm] (pool) {\textbf{Masked Mean+Max}\\{\tiny Pooling $(B,256)$}\\{\tiny sin \texttt{<PAD>}}};
+    \node[bloqueProc=Azul, left=of gru, text width=2.65cm] (pool) {\textbf{Resumen promedio+máx}\\{\tiny vector $(B,256)$}\\{\tiny ignora relleno}};
     \node[bloqueReg, left=of pool, text width=1.70cm] (d2) {\textbf{\color{Lavanda}Dropout}\\{\tiny $p = 0.3$}};
-    \node[bloqueProc=Guinda, left=of d2, text width=1.95cm] (lin) {\textbf{\color{guindaIPN}Linear}\\{\tiny $256 \to 1$}\\{\tiny 257 parám.}};
-    \node[bloqueFase, left=of lin, text width=2.35cm] (dec) {\textbf{Logit $z$}\\{\tiny Train: BCE ($w_{\text{pos}}$)}\\{\tiny Test: $\sigma(z)\ge\tau^*$}};
+    \node[bloqueProc=Guinda, left=of d2, text width=1.95cm] (lin) {\textbf{\color{guindaIPN}Capa lineal}\\{\tiny $256 \to 1$}\\{\tiny 257 parám.}};
+    \node[bloqueFase, left=of lin, text width=2.35cm] (dec) {\textbf{Puntaje $z$}\\{\tiny Pérdida ponderada}\\{\tiny Prueba: $\sigma(z)\ge\tau^*$}};
 
     \draw[lineaPrincipal] (raw) -- (tok);
     \draw[lineaPrincipal] (tok) -- (voc);
@@ -504,7 +462,7 @@
   \vspace{0.16cm}
   \begin{columns}[T,onlytextwidth]
     \column{0.46\textwidth}
-      {\scriptsize\bfseries\color{AzulUPIIT} RESUMEN DE CAPAS Y PARÁMETROS}\\[0.06cm]
+      {\scriptsize\bfseries\color{AzulUPIIT} CAPAS Y PARÁMETROS DEL MODELO}\\[0.06cm]
       \resizebox{\linewidth}{!}{%
       \scriptsize
       \setlength{\tabcolsep}{2.8pt}
@@ -512,7 +470,7 @@
       \begin{tabular}{@{}llr@{}}
         \toprule
         \rowcolor{AzulUPIIT}
-        \textcolor{white}{\textbf{Módulo PyTorch}} & \textcolor{white}{\textbf{Salida}} & \textcolor{white}{\textbf{Parám.}} \\
+        \textcolor{white}{\textbf{Capa en PyTorch}} & \textcolor{white}{\textbf{Salida}} & \textcolor{white}{\textbf{Parám.}} \\
         \midrule
         \texttt{Embedding(2973,128,pad=0)} & $(B,80,128)$ & 380,544 \\
         \texttt{GRU(128,64,1 capa,bi=True)} & $(B,80,128)$ & 74,496 \\
@@ -520,72 +478,72 @@
         \texttt{Linear(256, 1)} & $(B,)$ & 257 \\
         \midrule
         \rowcolor{GuindaPastel!75}
-        \textbf{Total entrenable} (1.80 MB .pt) & & \textbf{455,297} \\
+        \textbf{Total entrenable} (1.80 MB) & & \textbf{455,297} \\
         \bottomrule
       \end{tabular}%
       }
 
     \column{0.515\textwidth}
-      \begin{block}{Justificación frente a alternativas}
+      \begin{block}{¿Por qué elegir esta arquitectura?}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{3pt}
-          \item \textbf{vs.\ LSTM:} 2 compuertas en vez de 3 ($\sim 25\%$ menos parámetros recurrentes $\Rightarrow$ menor riesgo de sobreajuste con $N_{\text{train}}=3{,}611$).
-          \item \textbf{vs.\ Transformer:} evita sobreparametrización y alto peso ($>250$\,MB); nuestra BiGRU pesa \textbf{1.80 MB} y entrena en \textbf{$< 1$ min en CPU}.
-          \item \textbf{Bidireccionalidad + \texttt{pack\_padded\_sequence} + \texttt{MaskedMeanMaxPool}:} capta ganchos iniciales y teléfonos/URLs finales sin contaminar estados ocultos con \texttt{<PAD>}.
+          \item \textbf{Frente a LSTM:} usa 2 compuertas en lugar de 3 ($\sim 25\%$ menos parámetros $\Rightarrow$ menor riesgo de memorizar los 3,611 mensajes).
+          \item \textbf{Frente a Transformers:} evita modelos pesados ($>250$\,MB); nuestra BiGRU pesa solo \textbf{1.80 MB} y entrena en \textbf{$< 1$ min en CPU}.
+          \item \textbf{Lectura bidireccional sin relleno:} analiza el mensaje de inicio a fin y de fin a inicio ignorando los espacios vacíos (\texttt{<PAD>}).
         \end{itemize}
       \end{block}
   \end{columns}
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 5 — ENTRENAMIENTO, LÍNEA BASE Y MULTISEMILLA (04:00 – 05:00)
+% DIAPOSITIVA 5 — ENTRENAMIENTO, MODELO BASE Y PROTOCOLO EXPERIMENTAL
 % -------------------------------------------------------------------------
-\setslide{Eliphelet N. Olvera Rodriguez}{04:00--05:00}{E3 / E4}
-\begin{frame}{Entrenamiento, línea base y protocolo multiesemilla}{Control experimental riguroso bajo el mismo presupuesto y particiones}
+\setslide{Eliphelet N. Olvera Rodriguez}{}{}
+\begin{frame}{Entrenamiento, modelo base y protocolo experimental}{Control riguroso bajo las mismas particiones y presupuesto de cómputo}
   \begin{columns}[T,onlytextwidth]
     \column{0.49\textwidth}
       \begin{block}{Optimización y regularización (BiGRU)}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{2.5pt}
-          \item \textbf{Pérdida:} \texttt{BCEWithLogitsLoss(pos\_weight=7.0423)} sobre logits crudos (sin sigmoide previa, estabilidad \textit{log-sum-exp}).
-          \item \textbf{Optimizador:} \texttt{AdamW} ($\eta = 2\times 10^{-3}$, \texttt{weight\_decay=1e-4}), recorte de gradiente (\texttt{max\_norm=1.0}), \texttt{ReduceLROnPlateau} y parada temprana (paciencia 5).
-          \item \textbf{Calibración de umbral:} $\tau^* \in [0.10, 0.90]$ optimizado \textbf{solo en validación} por F1 macro para corregir el sesgo de \texttt{pos\_weight}.
+          \item \textbf{Función de pérdida:} \texttt{BCEWithLogitsLoss} con peso positivo $7.0423$ para compensar que hay 7 veces más mensajes legítimos que spam.
+          \item \textbf{Optimizador:} \texttt{AdamW} ($\eta = 2\times 10^{-3}$), control de gradientes (\texttt{max\_norm=1.0}), ajuste automático de tasa y detención temprana (paciencia 5).
+          \item \textbf{Ajuste de umbral:} $\tau^* \in [0.10, 0.90]$ elegido \textbf{solo en validación} maximizando F1 macro.
         \end{itemize}
       \end{block}
 
       \vspace{0.08cm}
-      \begin{exampleblock}{Prueba de sanidad (Revisión 3)}
+      \begin{exampleblock}{Prueba de funcionamiento mínimo}
         \scriptsize
-        Sobreajuste verificado en lote balanceado ($n=32$, 80 pasos, $p=0.0$): pérdida $0.6924 \to 1.4\times 10^{-5}$, \textbf{PR-AUC $= 1.0$}. Evaluación siempre con \texttt{model.eval()} + \texttt{torch.no\_grad()}.
+        Se verificó que la red logra memorizar un lote pequeño ($n=32$, 80 pasos): pérdida $0.6924 \to 1.4\times 10^{-5}$, \textbf{PR-AUC $= 1.0$}. Evaluación siempre en modo inferencia (\texttt{model.eval()}).
       \end{exampleblock}
 
     \column{0.48\textwidth}
-      \begin{block}{Línea base (mismo protocolo)}
+      \begin{block}{Modelo base de referencia}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{2.5pt}
-          \item \texttt{Pipeline}: \texttt{TfidfVectorizer} (bigramas \texttt{(1,2)}, \texttt{min\_df=1}, sublineal) + \texttt{LogisticRegression} (\texttt{liblinear}, $C=10$, \texttt{class\_weight="balanced"}).
-          \item Elegida por PR-AUC en validación entre \textbf{32 candidatos}.
-          \item \textbf{38,325 parámetros} entrenables; entrena en \textbf{0.11 s}.
+          \item Flujo integrado: frecuencia de palabras y pares de palabras (\texttt{TfidfVectorizer}) + \textbf{Regresión Logística} balanceada.
+          \item Seleccionado por PR-AUC en validación entre \textbf{32 combinaciones}.
+          \item \textbf{38,325 parámetros}; entrena en \textbf{0.11 s}.
         \end{itemize}
       \end{block}
 
       \vspace{0.08cm}
-      \begin{alertblock}{Diseño multiesemilla y hardware}
+      \begin{alertblock}{Repetición con 3 semillas y equipo usado}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{2pt}
-          \item \textbf{Ajuste BiGRU:} 6 ensayos en validación (\texttt{emb=128}, \texttt{H=64}, $p=0.3$, \texttt{batch=64}).
-          \item \textbf{Corrida final + ablación ($p=0.0$):} \textbf{3 semillas fijas (\texttt{42}, \texttt{123}, \texttt{2026})}, reportando media $\pm$ DE muestral ($\text{ddof}=1$).
-          \item \textbf{Hardware:} CPU Intel64 de 8 hilos (Windows 11, sin GPU, PyTorch 2.15+cpu).
+          \item \textbf{Búsqueda de hiperparámetros:} 6 pruebas en validación (\texttt{emb=128}, \texttt{H=64}, $p=0.3$, lote de $64$).
+          \item \textbf{Evaluación y prueba sin Dropout ($p=0.0$):} \textbf{3 semillas fijas (\texttt{42}, \texttt{123}, \texttt{2026})}, reportando promedio $\pm$ desviación estándar.
+          \item \textbf{Equipo:} procesador Intel64 de 8 hilos (Windows 11, sin GPU, PyTorch 2.15).
         \end{itemize}
       \end{alertblock}
   \end{columns}
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 6 — RESULTADOS PRINCIPALES EN PRUEBA (05:00 – 06:15 | E4)
+% DIAPOSITIVA 6 — RESULTADOS PRINCIPALES EN PRUEBA
 % -------------------------------------------------------------------------
-\setslide{Eliphelet N. Olvera Rodriguez}{05:00--06:15}{E4}
-\begin{frame}{Resultados principales en el conjunto de prueba ($n = 774$)}{Evaluación única en prueba: BiGRU ($p=0.3$) vs.\ línea base y ablación (media $\pm$ DE, 3 semillas)}
+\setslide{Eliphelet N. Olvera Rodriguez}{}{}
+\begin{frame}{Resultados principales en el conjunto de prueba ($n = 774$)}{Evaluación única en prueba: BiGRU ($p=0.3$) vs.\ modelo base y sin Dropout (3 semillas)}
   % Tabla comparativa con encabezado institucional AzulUPIIT y fila destacada GuindaPastel
   \centering
   \resizebox{\textwidth}{!}{%
@@ -595,12 +553,12 @@
   \begin{tabular}{@{}lrrrrrrr@{}}
     \toprule
     \rowcolor{AzulUPIIT}
-    \textcolor{white}{\textbf{Modelo}} & \textcolor{white}{\textbf{Parám.}} & \textcolor{white}{\textbf{Tiempo (CPU)}} & \textcolor{white}{\textbf{PR-AUC}} & \textcolor{white}{\textbf{F1 macro}} & \textcolor{white}{\textbf{Precisión}} & \textcolor{white}{\textbf{Recall}} & \textcolor{white}{\textbf{AUROC}} \\
+    \textcolor{white}{\textbf{Modelo}} & \textcolor{white}{\textbf{Parám.}} & \textcolor{white}{\textbf{Tiempo (CPU)}} & \textcolor{white}{\textbf{PR-AUC}} & \textcolor{white}{\textbf{F1 macro}} & \textcolor{white}{\textbf{Precisión}} & \textcolor{white}{\textbf{Cobertura}} & \textcolor{white}{\textbf{AUROC}} \\
     \midrule
     TF-IDF + Reg.\ Logística & 38,325 & 0.11 s & 0.9847 & 0.9729 & 0.9677 & 0.9375 & 0.9967 \\
     \rowcolor{GuindaPastel!80}
     \textbf{BiGRU ($p=0.3$, propuesta)} & \textbf{455,297} & \textbf{47.9 $\pm$ 17.3 s} & \textbf{0.9913 $\pm$ 0.0034} & \textbf{0.9792 $\pm$ 0.0059} & 0.9653 $\pm$ 0.0155 & \textbf{0.9618 $\pm$ 0.0060} & \textbf{0.9979 $\pm$ 0.0009} \\
-    BiGRU ($p=0.0$, ablación) & 455,297 & 32.3 $\pm$ 4.1 s & 0.9851 $\pm$ 0.0016 & 0.9755 $\pm$ 0.0033 & \textbf{0.9891 $\pm$ 0.0108} & 0.9271 $\pm$ 0.0180 & 0.9952 $\pm$ 0.0013 \\
+    BiGRU ($p=0.0$, sin Dropout) & 455,297 & 32.3 $\pm$ 4.1 s & 0.9851 $\pm$ 0.0016 & 0.9755 $\pm$ 0.0033 & \textbf{0.9891 $\pm$ 0.0108} & 0.9271 $\pm$ 0.0180 & 0.9952 $\pm$ 0.0013 \\
     \bottomrule
   \end{tabular}%
   }
@@ -615,9 +573,9 @@
       \begin{block}{Hallazgos principales}
         \scriptsize
         \begin{enumerate}\setlength{\itemsep}{3.5pt}
-          \item \textbf{Supera a la línea base:} PR-AUC $+0.0067$ (\textbf{$1.98\,\text{DE}$}) y F1 macro $+0.0063$ ($> 1\,\text{DE}$).
+          \item \textbf{Supera al modelo base:} PR-AUC $+0.0067$ (\textbf{$1.98\,\text{DE}$}) y F1 macro $+0.0063$ ($> 1\,\text{DE}$).
           \item \textbf{Consistencia total:} las 3 semillas (\texttt{0.9878}, \texttt{0.9916}, \texttt{0.9946}) superaron a TF-IDF (\texttt{0.9847}).
-          \item \textbf{Mayor recuperación de spam:} $+2.43$ pp en \textit{recall} (\texttt{96.18\%}) con precisión comparable.
+          \item \textbf{Detecta más spam:} $+2.43$ puntos porcentuales en cobertura (\texttt{96.18\%}) manteniendo alta precisión.
           \item \textbf{Transparencia:} en validación TF-IDF fue ligeramente superior (\texttt{0.9834} vs.\ \texttt{0.9731}) y entrena en \texttt{0.11 s}.
         \end{enumerate}
       \end{block}
@@ -625,41 +583,41 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 7 — ABLACIÓN (DROPOUT) Y CURVAS DE APRENDIZAJE (06:15 – 07:10)
+% DIAPOSITIVA 7 — EFECTO DEL DROPOUT Y CURVAS DE APRENDIZAJE
 % -------------------------------------------------------------------------
-\setslide{Eliphelet N. Olvera Rodriguez}{06:15--07:10}{E4}
-\begin{frame}{Estudio de ablación (\textit{Dropout}) y curvas de aprendizaje}{Comparación controlada ($p = 0.3$ vs.\ $p = 0.0$) bajo las mismas 3 semillas (\texttt{42}, \texttt{123}, \texttt{2026})}
+\setslide{Eliphelet N. Olvera Rodriguez}{}{}
+\begin{frame}{Efecto del \textit{Dropout} (ablación) y curvas de aprendizaje}{Comparación controlada ($p = 0.3$ vs.\ $p = 0.0$) bajo las mismas 3 semillas (\texttt{42}, \texttt{123}, \texttt{2026})}
   \centering
   \includegraphics[width=0.90\textwidth,height=3.95cm,keepaspectratio]{../results/figures/learning_curves.pdf}
 
   \vspace{0.12cm}
   \begin{columns}[T,onlytextwidth]
     \column{0.315\textwidth}
-      \begin{block}{1. Divergencia en val.}
+      \begin{block}{1. Separación en validación}
         \scriptsize
-        {\small\bfseries\color{AzulUPIIT} Desde época 4}\\[0.04cm]
-        Sin \textit{Dropout}, la brecha \textit{train--val} sube (\texttt{0.2405} $\to$ \texttt{0.2529}) y dispara parada temprana.
+        {\small\bfseries\color{AzulUPIIT} Desde la época 4}\\[0.04cm]
+        Sin \textit{Dropout}, la diferencia de error entre entrenamiento y validación crece (\texttt{0.2405} $\to$ \texttt{0.2529}).
       \end{block}
     \column{0.315\textwidth}
       \begin{alertblock}{2. Caída en prueba}
         \scriptsize
-        {\small\bfseries\color{Guinda} $-3.47$ pp en Recall}\\[0.04cm]
-        PR-AUC cae $-0.0063$ y F1 macro $-0.0036$; duplica FN (precisión sube a \texttt{0.9891}).
+        {\small\bfseries\color{Guinda} $-3.47$ pp en cobertura}\\[0.04cm]
+        PR-AUC baja $-0.0063$ y F1 macro $-0.0036$; se duplican los spam no detectados.
       \end{alertblock}
     \column{0.33\textwidth}
-      \begin{exampleblock}{3. Conclusión de ablación}
+      \begin{exampleblock}{3. Conclusión de la prueba}
         \scriptsize
-        {\small\bfseries\color{Lavanda} \textit{Dropout} ($p=0.3$) esencial}\\[0.04cm]
-        Contiene la memorización de los 449 SMS spam de entrenamiento y sostiene la generalización.
+        {\small\bfseries\color{Lavanda} \textit{Dropout} ($p=0.3$) clave}\\[0.04cm]
+        Evita que la red memorice los 449 mensajes spam de entrenamiento y mejora la generalización.
       \end{exampleblock}
   \end{columns}
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 8 — ANÁLISIS DE LOS 9 ERRORES EN PRUEBA (07:10 – 08:00 | E5)
+% DIAPOSITIVA 8 — ANÁLISIS DE LOS 9 ERRORES EN PRUEBA
 % -------------------------------------------------------------------------
-\setslide{Eliphelet N. Olvera Rodriguez}{07:10--08:00}{E5}
-\begin{frame}{Análisis cuantitativo de los 9 errores en prueba}{Mejor \textit{checkpoint} seleccionado en validación (semilla \texttt{42}, época 7, $\tau^* = 0.88$)}
+\setslide{Eliphelet N. Olvera Rodriguez}{}{}
+\begin{frame}{Análisis cuantitativo de los 9 errores en prueba}{Mejor modelo seleccionado en validación (semilla \texttt{42}, época 7, umbral $\tau^* = 0.88$)}
   \begin{columns}[c,onlytextwidth]
     \column{0.46\textwidth}
       \centering
@@ -676,33 +634,33 @@
           inner sep=5pt,
           align=center,
           font=\scriptsize\bfseries
-        ]{Solo 9 errores en 774 SMS (1.16\%) \ \textbar\ \ 5 FP \textbullet\ 4 FN};
+        ]{Solo 9 errores en 774 SMS (1.16\%) \ \textbar\ \ 5 falsos positivos \textbullet\ 4 falsos negativos};
       \end{tikzpicture}
 
       \vspace{0.12cm}
       \begin{columns}[T,onlytextwidth]
         \column{0.48\textwidth}
-          \kpi[Azul]{1.55cm}{Longitud media}{31.78 vs.\ 16.00}{Errores casi duplican los tokens de los aciertos.}
+          \kpi[Azul]{1.55cm}{Longitud promedio}{31.78 vs.\ 16.00}{Los errores casi duplican el largo de los aciertos.}
         \column{0.48\textwidth}
-          \kpi[Lavanda]{1.55cm}{Tasa OOV promedio}{11.03\% vs.\ 9.52\%}{Mayor proporción de palabras desconocidas.}
+          \kpi[Lavanda]{1.55cm}{Palabras desconocidas}{11.03\% vs.\ 9.52\%}{Mayor proporción de términos nuevos.}
       \end{columns}
 
       \vspace{0.12cm}
-      \begin{block}{Resumen de los 9 casos auditados}
+      \begin{block}{Resumen de los 9 casos revisados}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{3pt}
-          \item \textbf{5 Falsos Positivos (0.7\% ham):} cadenas virales / listas numeradas (\texttt{\#431}, \texttt{\#659}), jerga con 24--28\% OOV (\texttt{\#755}, \texttt{\#555}) y caso fronterizo (\texttt{\#377}, $\hat{p}=0.907$ con \textit{text/free/ring}).
-          \item \textbf{4 Falsos Negativos (4.2\% spam):} spam conversacional sin URL/teléfono (\texttt{\#213}, $\hat{p}=0.003$), tono personal con enlace (\texttt{\#673}), concatenación sin espacios (\texttt{\#450}, $\hat{p}=0.686$) y dominio inédito (\texttt{\#477}, $\hat{p}=0.725$).
+          \item \textbf{5 Falsos Positivos (0.7\% legítimos):} cadenas virales o listas numeradas (\texttt{\#431}, \texttt{\#659}), jerga con 24--28\% de palabras nuevas (\texttt{\#755}, \texttt{\#555}) y un caso límite (\texttt{\#377}, $\hat{p}=0.907$ con \textit{text/free/ring}).
+          \item \textbf{4 Falsos Negativos (4.2\% spam):} spam redactado como charla sin enlaces ni teléfonos (\texttt{\#213}, $\hat{p}=0.003$), tono personal con enlace (\texttt{\#673}), palabras pegadas sin espacios (\texttt{\#450}, $\hat{p}=0.686$) y dominio web inédito (\texttt{\#477}, $\hat{p}=0.725$).
         \end{itemize}
       \end{block}
   \end{columns}
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 9 — CAUSAS, LIMITACIONES, VALIDEZ Y ÉTICA (08:00 – 09:30 | E5)
+% DIAPOSITIVA 9 — CAUSAS, LIMITACIONES, VALIDEZ Y ÉTICA
 % -------------------------------------------------------------------------
-\setslide{Dante Molina López}{08:00--09:30}{E5}
-\begin{frame}{Causas de error, limitaciones, validez e implicaciones éticas}{Inspección cualitativa de casos críticos, amenazas a la validez y despliegue responsable}
+\setslide{Dante Molina López}{}{}
+\begin{frame}{Causas de error, limitaciones, validez e implicaciones éticas}{Revisión de casos críticos, alcance del estudio y uso responsable}
   {\scriptsize\bfseries\color{AzulUPIIT} CASOS ILUSTRATIVOS DE ERROR EN PRUEBA ($\tau^* = 0.88$)}\\[0.04cm]
   \scriptsize
   \setlength{\tabcolsep}{4pt}
@@ -710,46 +668,46 @@
   \begin{tabularx}{\textwidth}{@{}lccL{4.8cm}Y@{}}
     \toprule
     \rowcolor{AzulUPIIT}
-    \textcolor{white}{\textbf{Caso}} & \textcolor{white}{$\hat{p}$} & \textcolor{white}{\textbf{OOV}} & \textcolor{white}{\textbf{Extracto del SMS}} & \textcolor{white}{\textbf{Causa probable}} \\
+    \textcolor{white}{\textbf{Caso}} & \textcolor{white}{$\hat{p}$} & \textcolor{white}{\textbf{Descon.}} & \textcolor{white}{\textbf{Extracto del mensaje}} & \textcolor{white}{\textbf{Causa probable}} \\
     \midrule
-    \textbf{FP \#755} & 0.998 & 27.8\% & ``CERI U REBEL! SWEET DREAMZ...'' & Jerga fuera de vocabulario + signos \texttt{!}. \\
+    \textbf{FP \#755} & 0.998 & 27.8\% & ``CERI U REBEL! SWEET DREAMZ...'' & Jerga fuera del vocabulario + signos \texttt{!}. \\
     \rowcolor{AzulPastel!55}
-    \textbf{FN \#213} & 0.003 & 0.0\% & ``Xmas \& New Years Eve tickets...'' & Tono conversacional sin URL, teléfono ni monto. \\
-    \textbf{FN \#450 / \#477} & 0.686 / 0.725 & 3.1--6.7\% & ``...minmoremobs...'' / ``Cashbin.co.uk'' & Palabras concatenadas o dominio inédito bajo $\tau^*=0.88$. \\
+    \textbf{FN \#213} & 0.003 & 0.0\% & ``Xmas \& New Years Eve tickets...'' & Tono de conversación sin URL, teléfono ni monto. \\
+    \textbf{FN \#450 / \#477} & 0.686 / 0.725 & 3.1--6.7\% & ``...minmoremobs...'' / ``Cashbin.co.uk'' & Palabras pegadas o dominio inédito bajo $\tau^*=0.88$. \\
     \bottomrule
   \end{tabularx}
 
   \vspace{0.12cm}
   \begin{columns}[T,onlytextwidth]
     \column{0.50\textwidth}
-      \begin{block}{4 limitaciones y amenazas a la validez}
+      \begin{block}{4 limitaciones y alcance del estudio}
         \scriptsize
         \begin{enumerate}\setlength{\itemsep}{2pt}
-          \item \textbf{Deriva temporal e idiomática:} corpus de 2011 solo en inglés (sin \textit{smishing} moderno ni español).
-          \item \textbf{Cobertura léxica finita:} $|V|=2{,}973$ desde cero sobre 449 spam (OOV de 9.53\% en prueba).
-          \item \textbf{Sin tiempo ni remitente:} impidió partición temporal/emisor (mitigada con deduplicación estricta).
-          \item \textbf{Asimetría de corridas:} \texttt{liblinear} determinista (1 corrida) frente a 3 semillas de BiGRU.
+          \item \textbf{Cambio de época e idioma:} datos de 2011 solo en inglés (no incluye estafas recientes ni mensajes en español).
+          \item \textbf{Vocabulario limitado:} $|V|=2{,}973$ palabras aprendidas desde cero (9.53\% desconocidas en prueba).
+          \item \textbf{Sin fecha ni remitente:} impidió dividir por tiempo o usuario (compensado eliminando repetidos).
+          \item \textbf{Comparación de corridas:} modelo base determinista (1 ejecución) frente a 3 semillas de la red BiGRU.
         \end{enumerate}
       \end{block}
 
     \column{0.475\textwidth}
-      \begin{alertblock}{Ética y despliegue responsable (R8)}
+      \begin{alertblock}{Ética y despliegue responsable}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{2pt}
           \item \textbf{Licencia:} uso conforme a \textbf{CC BY 4.0}.
-          \item \textbf{Asimetría de costos:} un FP bloquea un código bancario 2FA o cita; un FN expone a fraude.
-          \item \textbf{Sesgo dialectal:} mayor OOV en jerga informal incrementa falsos positivos.
-          \item \textbf{Mitigación operativa:} \textbf{cuarentena revisable + umbral $\tau$ configurable}; \emph{nunca borrado automático}.
+          \item \textbf{Impacto desigual:} bloquear un código bancario afecta al usuario; dejar pasar fraude lo expone a estafas.
+          \item \textbf{Sesgo por jerga:} escribir con abreviaturas informales aumenta el riesgo de bloqueo erróneo.
+          \item \textbf{Solución segura:} enviar a \textbf{cuarentena revisable con umbral ajustable}; \emph{nunca borrar mensajes automáticamente}.
         \end{itemize}
       \end{alertblock}
   \end{columns}
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 10 — DEMOSTRACIÓN EN VIVO (09:30 – 10:45 | E6: 1 min demo)
+% DIAPOSITIVA 10 — DEMOSTRACIÓN EN VIVO
 % -------------------------------------------------------------------------
-\setslide{Dante Molina López}{09:30--10:45}{E6 (Demo 1 min)}
-\begin{frame}{Demostración en vivo del sistema (\texttt{src/demo.py})}{Clasificación en tiempo real en CPU cargando el \textit{checkpoint} entrenado}
+\setslide{Dante Molina López}{}{}
+\begin{frame}{Demostración en vivo del sistema (\texttt{src/demo.py})}{Clasificación en tiempo real en procesador cargando el modelo entrenado}
   \begin{columns}[T,onlytextwidth]
     \column{0.64\textwidth}
       % Bloque visual tipo terminal con comando y salida esperada (sin ligaduras)
@@ -778,50 +736,50 @@
       \end{tikzpicture}
 
     \column{0.34\textwidth}
-      \begin{block}{Ficha del \textit{checkpoint}}
+      \begin{block}{Ficha del modelo guardado}
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{2pt}
-          \item \texttt{results/best\_gru\_model.pt} (\textbf{1.80 MB}).
+          \item Archivo \texttt{best\_gru\_model.pt} (\textbf{1.80 MB}).
           \item Semilla \texttt{42} (época 7), $|V|=2{,}973$.
           \item Umbral calibrado: \textbf{$\tau^* = 0.88$}.
-          \item Inferencia CPU (\texttt{eval()} + \texttt{no\_grad()}): \textbf{$\sim$1--3 ms/SMS}.
+          \item Tiempo de respuesta en CPU: \textbf{$\sim$1--3 ms por mensaje}.
         \end{itemize}
       \end{block}
 
       \vspace{0.06cm}
-      \begin{exampleblock}{Protocolo exacto (1:00 min)}
+      \begin{exampleblock}{Pasos de la demostración}
         \scriptsize
         \begin{enumerate}\setlength{\itemsep}{1.5pt}
-          \item \textbf{0:00--0:15:} Ejecutar comando y ficha.
-          \item \textbf{0:15--0:30:} Ejemplos HAM y SPAM.
-          \item \textbf{0:30--0:55:} SMS nuevo en vivo.
-          \item \textbf{0:55--1:00:} \texttt{salir} y cierre.
+          \item \textbf{Inicio:} ejecutar script y mostrar carga.
+          \item \textbf{Ejemplos:} revisar casos legítimos y spam.
+          \item \textbf{Prueba libre:} escribir SMS nuevos en vivo.
+          \item \textbf{Cierre:} escribir \texttt{salir} y finalizar.
         \end{enumerate}
         \vspace{0.03cm}
-        \textbf{Plan B:} video grabado de 1:00 min listo ante imprevisto.
+        \textbf{Respaldo:} video grabado de 1:00 min listo.
       \end{exampleblock}
   \end{columns}
 \end{frame}
 
 % -------------------------------------------------------------------------
-% DIAPOSITIVA 11 — CONCLUSIONES Y TRABAJO FUTURO (10:45 – 12:00 | Cierre)
+% DIAPOSITIVA 11 — CONCLUSIONES Y TRABAJO FUTURO
 % -------------------------------------------------------------------------
-\setslide{Dante Molina López}{10:45--12:00}{Cierre / E8}
-\begin{frame}{Conclusiones, verificación de hipótesis y trabajo futuro}{Síntesis de evidencia reproducible y hoja de ruta técnica}
+\setslide{Dante Molina López}{}{}
+\begin{frame}{Conclusiones, verificación de hipótesis y trabajo futuro}{Síntesis de resultados reproducibles y mejoras propuestas}
   % Respuesta directa a la hipótesis en recuadro pastel institucional
   \callout[Lavanda]{Hipótesis confirmada:}{%
-    En UCI deduplicado sin fuga, \textbf{BiGRU ($p=0.3$)} supera a TF-IDF + Regresión Logística en \textbf{PR-AUC} (\texttt{0.9913 $\pm$ 0.0034} vs.\ \texttt{0.9847}, $+1.98\,\text{DE}$), \textbf{F1 macro} (\texttt{0.9792} vs.\ \texttt{0.9729}) y \textbf{recall spam} ($+2.43$ pp), entrenando en $< 1$ min en CPU.%
+    En el conjunto sin repetidos ni filtración, \textbf{BiGRU ($p=0.3$)} supera a TF-IDF + Regresión Logística en \textbf{PR-AUC} (\texttt{0.9913 $\pm$ 0.0034} vs.\ \texttt{0.9847}, $+1.98\,\text{DE}$), \textbf{F1 macro} (\texttt{0.9792} vs.\ \texttt{0.9729}) y \textbf{cobertura de spam} ($+2.43$ pp), entrenando en $< 1$ min en CPU.%
   }
 
   \vspace{0.08cm}
   \begin{columns}[T,onlytextwidth]
     \column{0.475\textwidth}
-      \begin{block}{3 aprendizajes centrales}
+      \begin{block}{3 aprendizajes principales}
         \scriptsize
         \begin{enumerate}\setlength{\itemsep}{2.5pt}
-          \item \textbf{Deduplicación previa:} eliminar 415 duplicados evita fuga oculta y asegura evaluación realista.
-          \item \textbf{\textit{Dropout} ($p=0.3$):} previene sobreajuste temprano y sostiene el \textit{recall} ($+3.47$ pp frente a la ablación).
-          \item \textbf{Calibración de $\tau^*$ en validación:} corrige el desplazamiento probabilístico introducido por $w_{\text{pos}}=7.04$.
+          \item \textbf{Limpieza de duplicados:} quitar 415 mensajes repetidos evita fuga oculta y garantiza una evaluación realista.
+          \item \textbf{Apagado aleatorio ($p=0.3$):} frena el sobreajuste temprano y eleva la detección de spam ($+3.47$ pp frente al modelo sin \textit{Dropout}).
+          \item \textbf{Ajuste del umbral $\tau^*$ en validación:} corrige el sesgo de probabilidad generado por el peso de clase $7.04$.
         \end{enumerate}
       \end{block}
 
@@ -829,16 +787,16 @@
       \begin{alertblock}{4 pasos concretos de trabajo futuro}
         \scriptsize
         \begin{enumerate}\setlength{\itemsep}{2pt}
-          \item \textbf{Subpalabras (BPE)} o \textit{embeddings} de caracteres para abatir el 9.53\% OOV y texto concatenado.
-          \item \textbf{Corpus multilingües actuales} (incl.\ español) con \textbf{partición temporal} para medir deriva de \textit{smishing}.
-          \item \textbf{Calibración (\textit{temperature scaling})} acoplada a matrices de costo asimétricas (2FA vs.\ fraude).
-          \item \textbf{Cuantización INT8} para despliegue móvil de mínima huella y latencia.
+          \item \textbf{División en subpalabras} o caracteres para reducir el 9.53\% de palabras desconocidas y texto pegado.
+          \item \textbf{Datos actuales y multilingües} (incl.\ español) divididos por fecha para evaluar cambios en estafas SMS.
+          \item \textbf{Calibración de probabilidades} vinculada al costo real de cada error (bloquear código 2FA vs.\ fraude).
+          \item \textbf{Compresión del modelo (INT8)} para ejecución ultrarrápida y de bajo consumo en teléfonos móviles.
         \end{enumerate}
       \end{alertblock}
   \end{columns}
 
   \vspace{0.10cm}
-  % Franja de cierre institucional con logotipos IPN y UPIIT (estilo Lámina 21 de la plantilla)
+  % Franja de cierre institucional con logotipos IPN y UPIIT
   \begin{tikzpicture}
     \node[
       rectangle,
@@ -857,7 +815,7 @@
       \hfill
       \begin{minipage}[c]{0.72\linewidth}
         \centering
-        {\small\bfseries\color{guindaIPN} ¡Gracias por su atención! Preguntas técnicas (5 min).}\\[0.04cm]
+        {\small\bfseries\color{guindaIPN} ¡Gracias por su atención! Espacio para preguntas.}\\[0.04cm]
         {\scriptsize \textbf{\color{AzulUPIIT} Repositorio:} \texttt{README.md} \textbullet\ \texttt{requirements.txt} \textbullet\ \texttt{src/} \textbullet\ \texttt{results/best\_gru\_model.pt}}\\[0.02cm]
         {\scriptsize\color{guindaIPN}\textit{``La Técnica al Servicio de la Patria''}}
       \end{minipage}%

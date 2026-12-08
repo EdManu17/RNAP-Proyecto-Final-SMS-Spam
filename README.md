@@ -16,9 +16,10 @@ Proyecto final para la unidad de aprendizaje **Redes Neuronales y Aprendizaje Pr
 
 ```text
 .
-├── BITACORA_IA.md             # Bitácora de uso de IA generativa (Sección 6 del proyecto)
-├── README.md                  # Instrucciones de instalación y reproducción
-├── requirements.txt           # Dependencias de Python
+├── BITACORA_IA.md                # Bitácora de uso de IA generativa (Sección 6 del proyecto)
+├── GUIA_EQUIPO_CUMPLIMIENTO.md   # Guía ejecutiva del equipo y mapa contra planteamiento_proyecto.pdf
+├── README.md                     # Instrucciones de instalación y reproducción
+├── requirements.txt              # Dependencias de Python
 ├── anexos/
 │   ├── assets/                         # Logotipos institucionales (IPN y UPIIT) para Beamer
 │   ├── declaracion_contribuciones.tex  # Fuente LaTeX de la declaración de contribuciones (media página)
