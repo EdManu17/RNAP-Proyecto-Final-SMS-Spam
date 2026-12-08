@@ -29,6 +29,9 @@ reporte/DescriptionTexts.txt
 # Documento de instrucciones del curso (no publicar en el repositorio)
 planteamiento_proyecto.pdf
 
+# Paquete empaquetado de entrega final (evitar duplicación en el repositorio)
+entrega_final_RNAP/
+
 # Sistema operativo y editores
 .DS_Store
 Thumbs.db

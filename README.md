@@ -27,6 +27,7 @@ Proyecto final para la unidad de aprendizaje **Redes Neuronales y Aprendizaje Pr
 │   ├── presentacion.tex                # Fuente LaTeX Beamer (16:9, 11 diapositivas)
 │   └── presentacion.pdf                # Presentación compilada (11 diapositivas, ≤ 12 min, Sección 8)
 ├── data/
+│   ├── demo_examples.csv      # Banco curado de 24 SMS etiquetados (12 ham, 12 spam) para demo GUI
 │   ├── raw/                   # Datos originales descargados del repositorio UCI
 │   └── splits/                # Particiones fijas estratificadas (train/val/test) y resumen
 ├── results/
@@ -45,7 +46,8 @@ Proyecto final para la unidad de aprendizaje **Redes Neuronales y Aprendizaje Pr
     ├── model_gru.py           # Arquitectura Embedding + BiGRU + Dropout y tabla de parámetros
     ├── train_gru.py           # Prueba de sanidad, búsqueda en val, 3 semillas y ablación controlada
     ├── evaluate_errors.py     # Figuras en escala de grises y extracción de errores reales en prueba
-    └── demo.py                # Demostración interactiva en vivo o por argumentos (criterio E6)
+    ├── demo.py                # Demostración interactiva en consola (ejemplos, CLI o en vivo; criterio E6)
+    └── gui_demo.py            # Interfaz gráfica en Tkinter con banco de 24 SMS y verificación visual
 ```
 
 ---
@@ -154,7 +156,13 @@ python src/evaluate_errors.py
 Carga `results/best_gru_model.pt` junto con el vocabulario entrenado y el umbral calibrado en validación (`0.88`) para clasificar mensajes SMS nuevos en `HAM` o `SPAM` en CPU (~1–3 ms por mensaje):
 
 ```bash
-# Evaluar los 6 mensajes SMS de ejemplo integrados (con diagnóstico de entidades y OOV)
+# Interfaz gráfica de escritorio (Tkinter) con banco curado de 24 SMS etiquetados
+python src/gui_demo.py
+
+# Evaluar los 24 ejemplos del CSV desde terminal sin abrir ventana gráfica
+python src/gui_demo.py --evaluate-csv
+
+# Evaluar los 6 mensajes SMS de ejemplo integrados en consola (con diagnóstico de entidades y OOV)
 python src/demo.py -v
 
 # Evaluar mensajes específicos desde la línea de comandos
@@ -164,7 +172,7 @@ python src/demo.py "Hi, are we still meeting at 5pm?" "URGENT! You won £1000. C
 python src/demo.py --examples --interactive
 ```
 
-Cada evaluación muestra la probabilidad predicha de spam, una barra visual con la marca del umbral calibrado (`0.88`), la clasificación final (`HAM` o `SPAM`), las entidades normalizadas detectadas (`<URL>`, `<PHONE>`, `<MONEY>`, `<NUM>`, `<EMAIL>`) y la latencia de inferencia.
+La interfaz gráfica (`src/gui_demo.py`) utiliza únicamente la biblioteca estándar (`tkinter` / `tkinter.ttk`) y reutiliza directamente la carga, tokenización e inferencia de `src/demo.py`. Carga automáticamente `data/demo_examples.csv` (24 mensajes variados independientes de `data/splits/test.csv`), permite navegar entre ejemplos (**Anterior**, **Siguiente**, **Aleatorio** o selector desplegable), evaluar los 24 casos en lote con conteo de aciertos, o ingresar texto libre multilínea (uniendo saltos de línea antes de evaluar), mostrando la predicción (`HAM`/`SPAM`), barra de probabilidad frente al umbral `0.88`, etiqueta real (*Ground Truth*), insignia de verificación (`✓ CORRECTO` / `✗ INCORRECTO`) y diagnóstico de latencia, tokens, tasa OOV y entidades detectadas (`<URL>`, `<PHONE>`, `<MONEY>`, `<NUM>`, `<EMAIL>`).
 
 ---
 
